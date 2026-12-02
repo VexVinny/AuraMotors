@@ -1,234 +1,481 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aura Motors - Módulo de Pessoas Normalizado</title>
+    <title>Aura Motors - Pessoas</title>
+    <link rel="stylesheet" href="{% static 'core/home.css' %}">
+    <link rel="stylesheet" href="{% static 'core/pessoas.css' %}">
 </head>
 <body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <i class="brand-mark" aria-hidden="true"></i>
+                Aura <span>Motors</span>
+            </a>
 
-    <h1>Aura Motors</h1>
-    <h2>Gestão de Pessoas (Especialização Cap. 6 + 1NF/3NF/4NF)</h2>
-    <hr>
+            <nav class="nav" aria-label="Navegação principal">
+                <a href="{% url 'home' %}" class="nav-link">Início</a>
+                <a href="{% url 'estoque' %}" class="nav-link">Estoque</a>
+                <a href="{% url 'vendas' %}" class="nav-link">Vendas</a>
+                <a href="{% url 'pessoas' %}" class="nav-link active" aria-current="page">Pessoas</a>
+                <a href="{% url 'consultas' %}" class="nav-link">Consultas</a>
+            </nav>
+        </div>
+    </header>
 
-    <nav>
-        <a href="{% url 'home' %}">Início</a> |
-        <a href="/vendas/">Vendas</a> |
-        <a href="/pessoas/">Pessoas</a> |
-        <a href="/estoque/">Estoque</a> |
-        <a href="/consultas/">Consultas Avançadas </a>
-    </nav>
-    <hr>
+    <main class="main">
+        <div class="container">
+            <section class="hero page-hero">
+                <div class="page-hero-head">
+                    <div>
+                        <span class="hero-tag">Módulo de Pessoas</span>
+                        <h1>Gestão de <span>Pessoas</span></h1>
+                        <p>
+                            Clientes, colaboradores, cargos normalizados e telefones multivalorados
+                            com suporte a especialização sobreposta.
+                        </p>
+                    </div>
 
-    <h1>Módulo de Pessoas</h1>
+                    <div class="quick-nav" aria-label="Atalhos das seções">
+                        <a href="#clientes" class="quick-link">Clientes</a>
+                        <a href="#colaboradores" class="quick-link">Colaboradores</a>
+                        <a href="#cargos-telefones" class="quick-link">Cargos e Telefones</a>
+                        <a href="#duplo-papel" class="quick-link">Duplo Papel</a>
+                    </div>
+                </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <p><strong>{{ message }}</strong></p>
-        {% endfor %}
-        <hr>
-    {% endif %}
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Clientes</span>
+                        <span class="stat-value">{{ clientes|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Colaboradores</span>
+                        <span class="stat-value">{{ colaboradores|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Cargos</span>
+                        <span class="stat-value">{{ cargos|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Duplo Papel</span>
+                        <span class="stat-value">{{ pessoas_duplo_papel|length }}</span>
+                    </div>
+                </div>
+            </section>
 
-    <h2>Cadastro de Clientes</h2>
-    <form method="POST" action="{% url 'pessoas' %}">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="inserir_cliente">
+            {% if messages %}
+            <div class="alerts" role="status" aria-live="polite">
+                {% for message in messages %}
+                <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
-        <label>Nome:</label>
-        <input type="text" name="nome" required>
+            <!-- Clientes -->
+            <section id="clientes" class="module-section" aria-labelledby="titulo-clientes">
+                <div class="section-header">
+                    <h2 id="titulo-clientes">Clientes</h2>
+                    <span>{{ clientes|length }} registro(s) &middot; pessoa + cliente + telefones</span>
+                </div>
 
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
-
-        <label>CPF:</label>
-        <input type="text" name="cpf" required>
-
-        <label>Telefone:</label>
-        <input type="text" name="telefone">
-
-        <label>Tipo:</label>
-        <select name="tipo_telefone">
-            <option value="Celular">Celular</option>
-            <option value="Comercial">Comercial</option>
-            <option value="Residencial">Residencial</option>
-        </select>
-
-        <button type="submit">Cadastrar Cliente</button>
-    </form>
-
-    <h2>Lista de Clientes (Superclasse pessoa + Subclasse cliente + Telefones 1NF/4NF)</h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>CPF</th>
-                <th>Telefones (Multivalorado)</th>
-                <th>Novo Telefone</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cliente in clientes %}
-            <tr>
-                <td>
-                    {{ cliente.id_cliente }}
-                    <form id="cliente-{{ cliente.id_cliente }}" method="POST" action="{% url 'pessoas' %}">
+                <div class="panel">
+                    <h3 class="panel-title">Cadastrar Cliente</h3>
+                    <form method="POST" action="{% url 'pessoas' %}" class="form-grid">
                         {% csrf_token %}
-                        <input type="hidden" name="acao" value="atualizar_cliente">
-                        <input type="hidden" name="cpf" value="{{ cliente.cpf }}">
+                        <input type="hidden" name="acao" value="inserir_cliente">
+
+                        <div class="field">
+                            <label for="cli-nome">Nome</label>
+                            <input id="cli-nome" class="input" type="text" name="nome" placeholder="Nome completo" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="cli-email">E-mail</label>
+                            <input id="cli-email" class="input" type="email" name="email" placeholder="cliente@email.com" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="cli-cpf">CPF</label>
+                            <input id="cli-cpf" class="input" type="text" name="cpf" placeholder="000.000.000-00" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="cli-telefone">Telefone</label>
+                            <input id="cli-telefone" class="input" type="text" name="telefone" placeholder="(63) 99999-0000">
+                        </div>
+
+                        <div class="field">
+                            <label for="cli-tipo-tel">Tipo</label>
+                            <select id="cli-tipo-tel" class="select" name="tipo_telefone">
+                                <option value="Celular">Celular</option>
+                                <option value="Comercial">Comercial</option>
+                                <option value="Residencial">Residencial</option>
+                            </select>
+                        </div>
+
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Cadastrar Cliente</button>
+                        </div>
                     </form>
-                </td>
-                <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="text" name="nome" value="{{ cliente.nome }}" required>
-                </td>
-                <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="email" name="email" value="{{ cliente.email }}" required>
-                </td>
-                <td>{{ cliente.cpf }}</td>
-                <td>{{ cliente.telefones }}</td>
-                <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="text" name="telefone" placeholder="Adicionar outro telefone...">
-                </td>
-                <td>
-                    <button type="submit" form="cliente-{{ cliente.id_cliente }}">Atualizar</button>
-                    <form method="POST" action="{% url 'pessoas' %}" style="display:inline;">
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>CPF</th>
+                                <th>Telefones</th>
+                                <th>Novo Telefone</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes %}
+                            <tr>
+                                <td>
+                                    <span class="mono-badge">#{{ cliente.id_cliente }}</span>
+                                    <form id="cliente-{{ cliente.id_cliente }}" class="hidden-form" method="POST" action="{% url 'pessoas' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="acao" value="atualizar_cliente">
+                                        <input type="hidden" name="cpf" value="{{ cliente.cpf }}">
+                                    </form>
+                                </td>
+                                <td>
+                                    <input
+                                        form="cliente-{{ cliente.id_cliente }}"
+                                        class="input cell-input"
+                                        type="text"
+                                        name="nome"
+                                        value="{{ cliente.nome }}"
+                                        aria-label="Nome de {{ cliente.nome }}"
+                                        required
+                                    >
+                                </td>
+                                <td>
+                                    <input
+                                        form="cliente-{{ cliente.id_cliente }}"
+                                        class="input cell-input cell-email"
+                                        type="email"
+                                        name="email"
+                                        value="{{ cliente.email }}"
+                                        aria-label="E-mail de {{ cliente.nome }}"
+                                        required
+                                    >
+                                </td>
+                                <td><span class="mono-badge">{{ cliente.cpf }}</span></td>
+                                <td class="phone-list">
+                                    {% if cliente.telefones %}
+                                        {{ cliente.telefones }}
+                                    {% else %}
+                                        <span class="muted">Sem telefone</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <input
+                                        form="cliente-{{ cliente.id_cliente }}"
+                                        class="input cell-input cell-phone-new"
+                                        type="text"
+                                        name="telefone"
+                                        placeholder="Adicionar telefone..."
+                                        aria-label="Novo telefone de {{ cliente.nome }}"
+                                    >
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <button type="submit" form="cliente-{{ cliente.id_cliente }}" class="btn btn-sm btn-ghost-accent">
+                                            Atualizar
+                                        </button>
+                                        <form method="POST" action="{% url 'pessoas' %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="acao" value="remover_cliente">
+                                            <input type="hidden" name="cpf" value="{{ cliente.cpf }}">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover este cliente?');">
+                                                Remover
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Nenhum cliente cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Colaboradores -->
+            <section id="colaboradores" class="module-section" aria-labelledby="titulo-colaboradores">
+                <div class="section-header">
+                    <h2 id="titulo-colaboradores">Colaboradores</h2>
+                    <span>{{ colaboradores|length }} registro(s) &middot; pessoa + colaborador + cargo</span>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title">Cadastrar Colaborador</h3>
+                    <form method="POST" action="{% url 'pessoas' %}" class="form-grid">
                         {% csrf_token %}
-                        <input type="hidden" name="acao" value="remover_cliente">
-                        <input type="hidden" name="cpf" value="{{ cliente.cpf }}">
-                        <button type="submit" onclick="return confirm('Remover este cliente?');">Remover</button>
+                        <input type="hidden" name="acao" value="inserir_colaborador">
+
+                        <div class="field">
+                            <label for="col-nome">Nome</label>
+                            <input id="col-nome" class="input" type="text" name="nome" placeholder="Nome completo" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="col-cpf">CPF</label>
+                            <input id="col-cpf" class="input" type="text" name="cpf" placeholder="000.000.000-00" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="col-cargo">Cargo</label>
+                            <select id="col-cargo" class="select" name="id_cargo" required>
+                                {% for cg in cargos %}
+                                <option value="{{ cg.id_cargo }}">{{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Cadastrar Colaborador</button>
+                        </div>
                     </form>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">Nenhum cliente cadastrado.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </div>
 
-    <hr>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>Cargo (Comissão)</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for colaborador in colaboradores %}
+                            <tr>
+                                <td>
+                                    <span class="mono-badge">#{{ colaborador.id_colaborador }}</span>
+                                    <form id="colaborador-{{ colaborador.id_colaborador }}" class="hidden-form" method="POST" action="{% url 'pessoas' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="acao" value="atualizar_colaborador">
+                                        <input type="hidden" name="cpf" value="{{ colaborador.cpf }}">
+                                    </form>
+                                </td>
+                                <td>
+                                    <input
+                                        form="colaborador-{{ colaborador.id_colaborador }}"
+                                        class="input cell-input"
+                                        type="text"
+                                        name="nome"
+                                        value="{{ colaborador.nome }}"
+                                        aria-label="Nome de {{ colaborador.nome }}"
+                                        required
+                                    >
+                                </td>
+                                <td><span class="mono-badge">{{ colaborador.cpf }}</span></td>
+                                <td>
+                                    <select
+                                        form="colaborador-{{ colaborador.id_colaborador }}"
+                                        class="select cell-select"
+                                        name="id_cargo"
+                                        aria-label="Cargo de {{ colaborador.nome }}"
+                                        required
+                                    >
+                                        {% for cg in cargos %}
+                                        <option value="{{ cg.id_cargo }}" {% if cg.id_cargo == colaborador.id_cargo %}selected{% endif %}>
+                                            {{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <button type="submit" form="colaborador-{{ colaborador.id_colaborador }}" class="btn btn-sm btn-ghost-accent">
+                                            Atualizar
+                                        </button>
+                                        <form method="POST" action="{% url 'pessoas' %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="acao" value="remover_colaborador">
+                                            <input type="hidden" name="cpf" value="{{ colaborador.cpf }}">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover este colaborador?');">
+                                                Remover
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Nenhum colaborador cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-    <h2>Cadastro de Colaboradores </h2>
-    <form method="POST" action="{% url 'pessoas' %}">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="inserir_colaborador">
+            <!-- Cargos e Telefones -->
+            <section id="cargos-telefones" class="module-section" aria-labelledby="titulo-cargos-tel">
+                <div class="section-header">
+                    <h2 id="titulo-cargos-tel">Cargos e Telefones Adicionais</h2>
+                    <span>Normalização 3NF/BCNF e multivalorados 1NF/4NF</span>
+                </div>
 
-        <label>Nome:</label>
-        <input type="text" name="nome" required>
+                <div class="split-grid">
+                    <div class="panel">
+                        <h3 class="panel-title">
+                            Cadastrar Cargo
+                            <span class="panel-subtitle">{{ cargos|length }} disponível(is)</span>
+                        </h3>
+                        <form method="POST" action="{% url 'pessoas' %}" class="form-grid">
+                            {% csrf_token %}
+                            <input type="hidden" name="acao" value="inserir_cargo">
 
-        <label>CPF:</label>
-        <input type="text" name="cpf" required>
+                            <div class="field">
+                                <label for="cargo-nome">Novo Cargo</label>
+                                <input id="cargo-nome" class="input" type="text" name="nome_cargo" placeholder="Ex.: Consultor" required>
+                            </div>
 
-        <label>Cargo:</label>
-        <select name="id_cargo" required>
-            {% for cg in cargos %}
-                <option value="{{ cg.id_cargo }}">{{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)</option>
-            {% endfor %}
-        </select>
+                            <div class="field">
+                                <label for="cargo-comissao">Comissão (%)</label>
+                                <input id="cargo-comissao" class="input" type="number" name="comissao_percentual" step="0.01" min="0" max="100" value="2.00" required>
+                            </div>
 
-        <button type="submit">Cadastrar Colaborador</button>
-    </form>
+                            <div class="form-submit">
+                                <button type="submit" class="btn btn-primary">Cadastrar Cargo</button>
+                            </div>
+                        </form>
 
-    <h2>Lista de Colaboradores</h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>CPF</th>
-                <th>Cargo (Comissão)</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for colaborador in colaboradores %}
-            <tr>
-                <td>
-                    {{ colaborador.id_colaborador }}
-                    <form id="colaborador-{{ colaborador.id_colaborador }}" method="POST" action="{% url 'pessoas' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="acao" value="atualizar_colaborador">
-                        <input type="hidden" name="cpf" value="{{ colaborador.cpf }}">
-                    </form>
-                </td>
-                <td>
-                    <input form="colaborador-{{ colaborador.id_colaborador }}" type="text" name="nome" value="{{ colaborador.nome }}" required>
-                </td>
-                <td>{{ colaborador.cpf }}</td>
-                <td>
-                    <select form="colaborador-{{ colaborador.id_colaborador }}" name="id_cargo" required>
-                        {% for cg in cargos %}
-                        <option value="{{ cg.id_cargo }}" {% if cg.id_cargo == colaborador.id_cargo %}selected{% endif %}>
-                            {{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)
-                        </option>
-                        {% endfor %}
-                    </select>
-                </td>
-                <td>
-                    <button type="submit" form="colaborador-{{ colaborador.id_colaborador }}">Atualizar</button>
-                    <form method="POST" action="{% url 'pessoas' %}" style="display:inline;">
-                        {% csrf_token %}
-                        <input type="hidden" name="acao" value="remover_colaborador">
-                        <input type="hidden" name="cpf" value="{{ colaborador.cpf }}">
-                        <button type="submit" onclick="return confirm('Remover este colaborador?');">Remover</button>
-                    </form>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="5">Nenhum colaborador cadastrado.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        {% if cargos %}
+                        <div class="chips-block">
+                            <span class="chips-label">Cargos cadastrados</span>
+                            <div class="chips-list">
+                                {% for cg in cargos %}
+                                <span class="chip">{{ cg.nome_cargo }} <strong>{{ cg.comissao_percentual }}%</strong></span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
 
-    <hr>
+                    <div class="panel">
+                        <h3 class="panel-title">Adicionar Telefone</h3>
+                        <form method="POST" action="{% url 'pessoas' %}" class="form-grid">
+                            {% csrf_token %}
+                            <input type="hidden" name="acao" value="adicionar_telefone">
 
-    <h2>Gerenciar Cargos e Telefones Adicionais</h2>
-    <form method="POST" action="{% url 'pessoas' %}">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="inserir_cargo">
-        <label>Novo Cargo:</label>
-        <input type="text" name="nome_cargo" required>
-        <label>Comissão (%):</label>
-        <input type="number" name="comissao_percentual" step="0.01" min="0" max="100" value="2.00" required>
-        <button type="submit">Cadastrar Cargo</button>
-    </form>
-    <br>
-    <form method="POST" action="{% url 'pessoas' %}">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="adicionar_telefone">
-        <label>CPF da Pessoa:</label>
-        <input type="text" name="cpf" required>
-        <label>Telefone:</label>
-        <input type="text" name="telefone" required>
-        <label>Tipo:</label>
-        <select name="tipo">
-            <option value="Celular">Celular</option>
-            <option value="Comercial">Comercial</option>
-            <option value="Residencial">Residencial</option>
-        </select>
-        <button type="submit">Adicionar Telefone</button>
-    </form>
+                            <div class="field">
+                                <label for="tel-cpf">CPF da Pessoa</label>
+                                <input id="tel-cpf" class="input" type="text" name="cpf" placeholder="000.000.000-00" required>
+                            </div>
 
-    <hr>
+                            <div class="field">
+                                <label for="tel-numero">Telefone</label>
+                                <input id="tel-numero" class="input" type="text" name="telefone" placeholder="(63) 99999-0000" required>
+                            </div>
 
-    <h2>Especialização Sobreposta: Pessoas que são Cliente E Colaborador</h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>ID Pessoa</th><th>Nome</th><th>CPF</th></tr>
-        </thead>
-        <tbody>
-            {% for p in pessoas_duplo_papel %}
-            <tr>
-                <td>{{ p.id_pessoa }}</td>
-                <td>{{ p.nome }}</td>
-                <td>{{ p.cpf }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="3">Nenhuma pessoa acumula os dois papéis.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                            <div class="field">
+                                <label for="tel-tipo">Tipo</label>
+                                <select id="tel-tipo" class="select" name="tipo">
+                                    <option value="Celular">Celular</option>
+                                    <option value="Comercial">Comercial</option>
+                                    <option value="Residencial">Residencial</option>
+                                </select>
+                            </div>
 
+                            <div class="form-submit">
+                                <button type="submit" class="btn btn-primary">Adicionar Telefone</button>
+                            </div>
+                        </form>
+
+                        <details class="secondary-details">
+                            <summary>Remover telefone de uma pessoa</summary>
+                            <form method="POST" action="{% url 'pessoas' %}" class="form-grid">
+                                {% csrf_token %}
+                                <input type="hidden" name="acao" value="remover_telefone">
+
+                                <div class="field">
+                                    <label for="rem-tel-cpf">CPF da Pessoa</label>
+                                    <input id="rem-tel-cpf" class="input" type="text" name="cpf" placeholder="000.000.000-00" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="rem-tel-numero">Telefone</label>
+                                    <input id="rem-tel-numero" class="input" type="text" name="telefone" placeholder="(63) 99999-0000" required>
+                                </div>
+
+                                <div class="form-submit">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Remover este telefone?');">
+                                        Remover Telefone
+                                    </button>
+                                </div>
+                            </form>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Especialização Sobreposta -->
+            <section id="duplo-papel" class="module-section" aria-labelledby="titulo-duplo-papel">
+                <div class="section-header">
+                    <h2 id="titulo-duplo-papel">Especialização Sobreposta</h2>
+                    <span>{{ pessoas_duplo_papel|length }} pessoa(s) &middot; Cliente e Colaborador (INTERSECT)</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table table-compact">
+                        <thead>
+                            <tr>
+                                <th>ID Pessoa</th>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>Papéis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in pessoas_duplo_papel %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ p.id_pessoa }}</span></td>
+                                <td>{{ p.nome }}</td>
+                                <td><span class="mono-badge">{{ p.cpf }}</span></td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <span class="role-badge">Cliente</span>
+                                        <span class="role-badge role-badge-muted">Colaborador</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty-cell">Nenhuma pessoa acumula os dois papéis.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>Aura Motors</span>
+            <span>Módulo de Pessoas</span>
+        </div>
+    </footer>
 </body>
 </html>
