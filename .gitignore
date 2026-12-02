@@ -9,3 +9,4 @@ __pycache__/
 .projectmem/structure.json
 .codegraph/
 .projectmem/
+venv/

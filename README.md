@@ -5,13 +5,28 @@ Este repositório contém a aplicação em Python integrada ao banco de dados Po
 ## Como executar
 
 ### Pré-requisitos
-- Python 3
+- Python 3.12+ (requerido pelo Django 6.1 em `requirements.txt`)
 - PostgreSQL (porta padrão `5432`)
 - Driver ODBC do PostgreSQL (`psqlODBC`: `PostgreSQL Unicode(x64)` no Windows ou `PostgreSQL Unicode` no Linux)
 
-### 1. Instalar dependências
+### 1. Criar o ambiente virtual e instalar dependências
 ```bash
-pip install django pyodbc
+python -m venv venv
+```
+
+Ative o ambiente virtual:
+- **Linux/macOS:**
+  ```bash
+  source venv/bin/activate
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  .\venv\Scripts\Activate.ps1
+  ```
+
+Instale as dependências:
+```bash
+pip install -r requirements.txt
 ```
 
 ### 2. Configurar o banco de dados
@@ -28,7 +43,7 @@ psql -U postgres -d postgres -f schema.sql
 python manage.py migrate
 python manage.py runserver
 ```
-Acesse `http://127.0.0.1:8000/` no navegador.
+Acesse `http://127.0.0.1:8000/` no navegador. Rotas disponíveis: `/estoque/` (página inicial), `/vendas/`, `/pessoas/` e `/consultas/`.
 
 **Modo Terminal (CLI):**
 ```bash
