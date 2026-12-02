@@ -1,5 +1,12 @@
 /* Específico do módulo Consultas (base em home.css + modulos.css) */
 
+:root {
+    --warning: #ffb84d;
+    --warning-soft: rgba(255, 184, 77, 0.12);
+    --info: #6ec1ff;
+    --info-soft: rgba(110, 193, 255, 0.12);
+}
+
 .section-header h2 small {
     margin-left: 8px;
     font-size: 0.78rem;
@@ -17,8 +24,8 @@
     margin-top: 16px;
 }
 
-/* Badges de tipo de evento (herança de tabelas) */
-.tag-badge {
+/* Badges de status, vigência e tipo de evento */
+.badge {
     display: inline-flex;
     align-items: center;
     padding: 3px 9px;
@@ -26,13 +33,26 @@
     font-size: 0.76rem;
     font-weight: 700;
     white-space: nowrap;
+}
+
+.badge-accent {
     background-color: var(--accent-soft);
     color: var(--accent);
 }
 
-.tag-badge-alt {
+.badge-warning {
+    background-color: var(--warning-soft);
+    color: var(--warning);
+}
+
+.badge-info {
+    background-color: var(--info-soft);
+    color: var(--info);
+}
+
+.badge-muted {
     background-color: var(--bg);
-    color: var(--text);
+    color: var(--text-muted);
     border: 1px solid var(--border);
 }
 

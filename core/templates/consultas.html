@@ -122,6 +122,15 @@
                             <label for="f-preco">Preço Máx (R$)</label>
                             <input id="f-preco" class="input" type="number" step="0.01" name="preco_max" value="{{ get_params.preco_max|default:'' }}">
                         </div>
+                        <div class="field">
+                            <label for="f-status">Status</label>
+                            <select id="f-status" class="select" name="status">
+                                <option value="">Todos</option>
+                                {% for st in status_opcoes %}
+                                <option value="{{ st }}" {% if get_params.status == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
                         <div class="form-submit">
                             <button type="submit" class="btn btn-primary">Filtrar</button>
@@ -152,7 +161,9 @@
                                 <td>{{ v.motorizacao }}</td>
                                 <td>{{ v.quilometragem }}</td>
                                 <td>R$ {{ v.preco }}</td>
-                                <td><span class="mono-badge">{{ v.status }}</span></td>
+                                <td>
+                                    <span class="badge {% if v.status == 'Disponível' %}badge-accent{% elif v.status == 'Reservado' %}badge-warning{% elif v.status == 'Manutenção' %}badge-info{% else %}badge-muted{% endif %}">{{ v.status }}</span>
+                                </td>
                                 <td>{{ v.filial }}</td>
                             </tr>
                             {% empty %}
@@ -300,7 +311,10 @@
 
                 {% if catalogo_xml %}
                 <div class="panel panel-spaced">
-                    <h3 class="panel-title">Exportação SQL/XML do Catálogo Disponível</h3>
+                    <h3 class="panel-title">
+                        Exportação SQL/XML do Catálogo Disponível
+                        <a href="{% url 'consultas' %}#semi" class="quick-link">Ocultar XML</a>
+                    </h3>
                     <pre class="code-block">{{ catalogo_xml }}</pre>
                 </div>
                 {% endif %}
@@ -429,7 +443,9 @@
                                 <td>R$ {{ h.preco }}</td>
                                 <td>{{ h.valido_de }}</td>
                                 <td>{{ h.valido_ate|default:"Atual" }}</td>
-                                <td><span class="mono-badge">{{ h.situacao }}</span></td>
+                                <td>
+                                    <span class="badge {% if not h.valido_ate %}badge-accent{% else %}badge-muted{% endif %}">{{ h.situacao }}</span>
+                                </td>
                             </tr>
                             {% empty %}
                             <tr>
@@ -547,7 +563,7 @@
                             {% for ev in linha_do_tempo %}
                             <tr>
                                 <td>
-                                    <span class="tag-badge {% if ev.tipo_evento != 'Manutenção' %}tag-badge-alt{% endif %}">{{ ev.tipo_evento }}</span>
+                                    <span class="badge {% if ev.tipo_evento == 'Manutenção' %}badge-warning{% else %}badge-info{% endif %}">{{ ev.tipo_evento }}</span>
                                 </td>
                                 <td>#{{ ev.id_veiculo }} - {{ ev.marca }} {{ ev.modelo }}</td>
                                 <td>{{ ev.data_evento }}</td>
