@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aura Motors - Módulo de Pessoas</title>
+    <title>Aura Motors - Módulo de Pessoas Normalizado</title>
 </head>
 <body>
 
     <h1>Aura Motors</h1>
-    <h2>Gestão de Clientes e Colaboradores</h2>
+    <h2>Gestão de Pessoas (Especialização Cap. 6 + 1NF/3NF/4NF)</h2>
     <hr>
 
     <nav>
-        <a href="/vendas/">Vendas</a> | 
-        <a href="/pessoas/">Pessoas</a> | 
-        <a href="/estoque/">Estoque</a>
+        <a href="/vendas/">Vendas</a> |
+        <a href="/pessoas/">Pessoas</a> |
+        <a href="/estoque/">Estoque</a> |
+        <a href="/consultas/">Consultas Avançadas </a>
     </nav>
     <hr>
 
@@ -28,7 +29,6 @@
     {% endif %}
 
     <h2>Cadastro de Clientes</h2>
-
     <form method="POST" action="{% url 'pessoas' %}">
         {% csrf_token %}
         <input type="hidden" name="acao" value="inserir_cliente">
@@ -45,19 +45,26 @@
         <label>Telefone:</label>
         <input type="text" name="telefone">
 
-        <button type="submit">Cadastrar</button>
+        <label>Tipo:</label>
+        <select name="tipo_telefone">
+            <option value="Celular">Celular</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Residencial">Residencial</option>
+        </select>
+
+        <button type="submit">Cadastrar Cliente</button>
     </form>
 
-    <h2>Lista de Clientes</h2>
-
-    <table border="1">
+    <h2>Lista de Clientes (Superclasse pessoa + Subclasse cliente + Telefones 1NF/4NF)</h2>
+    <table border="1" cellpadding="6">
         <thead>
             <tr>
                 <th>ID</th>
                 <th>Nome</th>
                 <th>E-mail</th>
                 <th>CPF</th>
-                <th>Telefone</th>
+                <th>Telefones (Multivalorado)</th>
+                <th>Novo Telefone</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -73,21 +80,18 @@
                     </form>
                 </td>
                 <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="text"
-                           name="nome" value="{{ cliente.nome }}" required>
+                    <input form="cliente-{{ cliente.id_cliente }}" type="text" name="nome" value="{{ cliente.nome }}" required>
                 </td>
                 <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="email"
-                           name="email" value="{{ cliente.email }}" required>
+                    <input form="cliente-{{ cliente.id_cliente }}" type="email" name="email" value="{{ cliente.email }}" required>
                 </td>
                 <td>{{ cliente.cpf }}</td>
+                <td>{{ cliente.telefones }}</td>
                 <td>
-                    <input form="cliente-{{ cliente.id_cliente }}" type="text"
-                           name="telefone" value="{{ cliente.telefone|default_if_none:'' }}">
+                    <input form="cliente-{{ cliente.id_cliente }}" type="text" name="telefone" placeholder="Adicionar outro telefone...">
                 </td>
                 <td>
                     <button type="submit" form="cliente-{{ cliente.id_cliente }}">Atualizar</button>
-
                     <form method="POST" action="{% url 'pessoas' %}" style="display:inline;">
                         {% csrf_token %}
                         <input type="hidden" name="acao" value="remover_cliente">
@@ -97,17 +101,14 @@
                 </td>
             </tr>
             {% empty %}
-            <tr>
-                <td colspan="6">Nenhum cliente cadastrado.</td>
-            </tr>
+            <tr><td colspan="7">Nenhum cliente cadastrado.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 
     <hr>
 
-    <h2>Cadastro de Colaboradores</h2>
-
+    <h2>Cadastro de Colaboradores </h2>
     <form method="POST" action="{% url 'pessoas' %}">
         {% csrf_token %}
         <input type="hidden" name="acao" value="inserir_colaborador">
@@ -119,20 +120,23 @@
         <input type="text" name="cpf" required>
 
         <label>Cargo:</label>
-        <input type="text" name="cargo" required>
+        <select name="id_cargo" required>
+            {% for cg in cargos %}
+                <option value="{{ cg.id_cargo }}">{{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)</option>
+            {% endfor %}
+        </select>
 
-        <button type="submit">Cadastrar</button>
+        <button type="submit">Cadastrar Colaborador</button>
     </form>
 
     <h2>Lista de Colaboradores</h2>
-
-    <table border="1">
+    <table border="1" cellpadding="6">
         <thead>
             <tr>
                 <th>ID</th>
                 <th>Nome</th>
                 <th>CPF</th>
-                <th>Cargo</th>
+                <th>Cargo (Comissão)</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -148,17 +152,20 @@
                     </form>
                 </td>
                 <td>
-                    <input form="colaborador-{{ colaborador.id_colaborador }}" type="text"
-                           name="nome" value="{{ colaborador.nome }}" required>
+                    <input form="colaborador-{{ colaborador.id_colaborador }}" type="text" name="nome" value="{{ colaborador.nome }}" required>
                 </td>
                 <td>{{ colaborador.cpf }}</td>
                 <td>
-                    <input form="colaborador-{{ colaborador.id_colaborador }}" type="text"
-                           name="cargo" value="{{ colaborador.cargo }}" required>
+                    <select form="colaborador-{{ colaborador.id_colaborador }}" name="id_cargo" required>
+                        {% for cg in cargos %}
+                        <option value="{{ cg.id_cargo }}" {% if cg.id_cargo == colaborador.id_cargo %}selected{% endif %}>
+                            {{ cg.nome_cargo }} ({{ cg.comissao_percentual }}%)
+                        </option>
+                        {% endfor %}
+                    </select>
                 </td>
                 <td>
                     <button type="submit" form="colaborador-{{ colaborador.id_colaborador }}">Atualizar</button>
-
                     <form method="POST" action="{% url 'pessoas' %}" style="display:inline;">
                         {% csrf_token %}
                         <input type="hidden" name="acao" value="remover_colaborador">
@@ -168,9 +175,56 @@
                 </td>
             </tr>
             {% empty %}
+            <tr><td colspan="5">Nenhum colaborador cadastrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Gerenciar Cargos e Telefones Adicionais</h2>
+    <form method="POST" action="{% url 'pessoas' %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="inserir_cargo">
+        <label>Novo Cargo:</label>
+        <input type="text" name="nome_cargo" required>
+        <label>Comissão (%):</label>
+        <input type="number" name="comissao_percentual" step="0.01" min="0" max="100" value="2.00" required>
+        <button type="submit">Cadastrar Cargo</button>
+    </form>
+    <br>
+    <form method="POST" action="{% url 'pessoas' %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="adicionar_telefone">
+        <label>CPF da Pessoa:</label>
+        <input type="text" name="cpf" required>
+        <label>Telefone:</label>
+        <input type="text" name="telefone" required>
+        <label>Tipo:</label>
+        <select name="tipo">
+            <option value="Celular">Celular</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Residencial">Residencial</option>
+        </select>
+        <button type="submit">Adicionar Telefone</button>
+    </form>
+
+    <hr>
+
+    <h2>Especialização Sobreposta: Pessoas que são Cliente E Colaborador</h2>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>ID Pessoa</th><th>Nome</th><th>CPF</th></tr>
+        </thead>
+        <tbody>
+            {% for p in pessoas_duplo_papel %}
             <tr>
-                <td colspan="5">Nenhum colaborador cadastrado.</td>
+                <td>{{ p.id_pessoa }}</td>
+                <td>{{ p.nome }}</td>
+                <td>{{ p.cpf }}</td>
             </tr>
+            {% empty %}
+            <tr><td colspan="3">Nenhuma pessoa acumula os dois papéis.</td></tr>
             {% endfor %}
         </tbody>
     </table>

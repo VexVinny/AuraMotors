@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Aura Motors - Consultas Avançadas</title>
+</head>
+<body>
+
+    <h1>Aura Motors</h1>
+    <h2>Consultas do Minimundo e Capítulos</h2>
+    <hr>
+
+    <nav>
+        <a href="/vendas/">Vendas</a> |
+        <a href="/pessoas/">Pessoas</a> |
+        <a href="/estoque/">Estoque</a> |
+        <a href="/consultas/">Consultas Avançadas</a>
+    </nav>
+    <hr>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p><strong>{{ message }}</strong></p>
+        {% endfor %}
+        <hr>
+    {% endif %}
+
+    <h2>1. Filtro Combinado do Catálogo (Minimundo + View Sem Perdas)</h2>
+    <form method="GET" action="/consultas/">
+        <label>Marca:</label> <input type="text" name="marca" value="{{ get_params.marca|default:'' }}">
+        <label>Modelo:</label> <input type="text" name="modelo" value="{{ get_params.modelo|default:'' }}">
+        <label>Categoria:</label> <input type="text" name="categoria" value="{{ get_params.categoria|default:'' }}">
+        <label>Cor:</label> <input type="text" name="cor" value="{{ get_params.cor|default:'' }}">
+        <label>Motorização:</label> <input type="text" name="motorizacao" value="{{ get_params.motorizacao|default:'' }}">
+        <label>Ano Mín:</label> <input type="number" name="ano_min" value="{{ get_params.ano_min|default:'' }}" style="width:70px">
+        <label>KM Máx:</label> <input type="number" name="km_max" value="{{ get_params.km_max|default:'' }}" style="width:80px">
+        <label>Preço Máx:</label> <input type="number" step="0.01" name="preco_max" value="{{ get_params.preco_max|default:'' }}" style="width:100px">
+        <button type="submit">Filtrar</button>
+        <a href="/consultas/">Limpar</a>
+    </form>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>ID</th><th>Marca</th><th>Modelo</th><th>Categoria</th><th>Ano</th>
+                <th>Cor</th><th>Motorização</th><th>KM</th><th>Preço</th><th>Status</th><th>Filial</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in filtro_minimundo %}
+            <tr>
+                <td>{{ v.id_veiculo }}</td><td>{{ v.marca }}</td><td>{{ v.modelo }}</td>
+                <td>{{ v.categoria }}</td><td>{{ v.ano_fabricacao }}</td><td>{{ v.cor }}</td>
+                <td>{{ v.motorizacao }}</td><td>{{ v.quilometragem }}</td><td>R$ {{ v.preco }}</td>
+                <td>{{ v.status }}</td><td>{{ v.filial }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="11">Nenhum veículo encontrado para o filtro informado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>2. Busca Textual com Ranking de Relevância</h2>
+    <form method="GET" action="/consultas/">
+        <label>Palavras-chave (ex: <em>turbo couro</em>, <em>hibrido economico</em>, <em>4x4 diesel</em>):</label>
+        <input type="text" name="termo_fts" size="40" value="{{ termo_fts }}">
+        <button type="submit">Buscar por Relevância</button>
+    </form>
+    {% if termo_fts %}
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>ID</th><th>Veículo</th><th>Relevância (ts_rank)</th><th>Preço</th><th>Trecho Encontrado</th></tr>
+        </thead>
+        <tbody>
+            {% for r in resultado_fts %}
+            <tr>
+                <td>{{ r.id_veiculo }}</td>
+                <td>{{ r.marca }} {{ r.modelo }} ({{ r.categoria }})</td>
+                <td>{{ r.relevancia }}</td>
+                <td>R$ {{ r.preco }}</td>
+                <td>{{ r.trecho_destaque }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">Nenhum veículo compatível com "{{ termo_fts }}".</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <hr>
+
+    <h2>3. Dados Semi-Estruturados</h2>
+    <form method="GET" action="/consultas/">
+        <label>Combustível (JSONB):</label>
+        <input type="text" name="combustivel" value="{{ get_params.combustivel|default:'' }}" placeholder="Gasolina / Flex / Híbrido">
+        <label>Potência Mínima (cv):</label>
+        <input type="number" name="potencia_min" value="{{ get_params.potencia_min|default:'' }}" style="width:70px">
+        <label>Tração:</label>
+        <input type="text" name="tracao" value="{{ get_params.tracao|default:'' }}" placeholder="4x4 / Dianteira">
+        <label>Tags Obrigatórias (Array @&gt;):</label>
+        <input type="text" name="tags_busca" value="{{ tags_busca }}" placeholder="unico_dono, garantia_fabrica">
+        <button type="submit">Consultar JSONB / Tags</button>
+        <a href="/consultas/?ver_xml=1">Exportar Catálogo em XML</a>
+    </form>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>ID</th><th>Veículo</th><th>Combustível</th><th>Potência (cv)</th><th>Câmbio</th><th>Tração</th><th>Preço</th></tr>
+        </thead>
+        <tbody>
+            {% for j in resultado_jsonb %}
+            <tr>
+                <td>{{ j.id_veiculo }}</td><td>{{ j.marca }} {{ j.modelo }}</td>
+                <td>{{ j.combustivel }}</td><td>{{ j.potencia_cv }}</td>
+                <td>{{ j.cambio }}</td><td>{{ j.tracao }}</td><td>R$ {{ j.preco }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if tags_busca %}
+    <h3>Resultado por Tags ({{ tags_busca }})</h3>
+    <ul>
+        {% for t in resultado_tags %}
+            <li>#{{ t.id_veiculo }} - {{ t.marca }} {{ t.modelo }} (R$ {{ t.preco }}) — Tags: {{ t.tags_texto }}</li>
+        {% empty %}
+            <li>Nenhum veículo contém todas essas tags.</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if catalogo_xml %}
+    <h3>Exportação SQL/XML do Catálogo Disponível</h3>
+    <pre>{{ catalogo_xml }}</pre>
+    {% endif %}
+
+    <hr>
+
+    <h2>4. Consultas Espaciais: Filial Mais Próxima e Cobertura de Entrega</h2>
+    <form method="GET" action="/consultas/">
+        <label>Latitude do Cliente:</label> <input type="text" name="lat" value="{{ lat }}" style="width:110px">
+        <label>Longitude do Cliente:</label> <input type="text" name="lon" value="{{ lon }}" style="width:110px">
+        <button type="submit">Calcular Proximidade</button>
+    </form>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>Filial</th><th>Endereço (UDT Composto)</th><th>Distância (&lt;-&gt; graus)</th><th>Distância Real (km)</th><th>Veículos Disponíveis</th></tr>
+        </thead>
+        <tbody>
+            {% for f in filiais_proximas %}
+            <tr>
+                <td>{{ f.nome_filial }}</td>
+                <td>{{ f.endereco_formatado }}</td>
+                <td>{{ f.distancia_euclidiana_graus }}</td>
+                <td>{{ f.distancia_km }} km</td>
+                <td>{{ f.veiculos_disponiveis }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>
+        <strong>Cobertura de Entrega (&lt;@ CIRCLE):</strong>
+        {% for c in cobertura %}
+            {{ c.nome_filial }} (raio ~{{ c.raio_cobertura_km }} km){% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Nenhuma filial cobre diretamente esta coordenada.
+        {% endfor %}
+    </p>
+
+    <hr>
+
+    <h2>5. Dados Temporais: Histórico e Snapshot de Preço </h2>
+    <form method="GET" action="/consultas/">
+        <label>Veículo:</label>
+        <select name="snap_veiculo">
+            {% for v in veiculos %}
+                <option value="{{ v.id_veiculo }}" {% if snap_veiculo == v.id_veiculo|stringformat:"s" %}selected{% endif %}>
+                    #{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}
+                </option>
+            {% endfor %}
+        </select>
+        <label>Data de Referência:</label>
+        <input type="date" name="snap_data" value="{{ snap_data }}">
+        <button type="submit">Consultar Preço na Data</button>
+    </form>
+    {% if snapshot_preco %}
+        <p><strong>Snapshot em {{ snap_data }}:</strong> Veículo #{{ snapshot_preco.id_veiculo }} ({{ snapshot_preco.marca }} {{ snapshot_preco.modelo }}) custava <strong>R$ {{ snapshot_preco.preco }}</strong> (vigente de {{ snapshot_preco.valido_de }} até {{ snapshot_preco.valido_ate|default:"Atual" }}).</p>
+    {% endif %}
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>Veículo</th><th>Preço</th><th>Válido De</th><th>Válido Até</th><th>Situação</th></tr>
+        </thead>
+        <tbody>
+            {% for h in historico_precos %}
+            <tr>
+                <td>#{{ h.id_veiculo }} - {{ h.marca }} {{ h.modelo }}</td>
+                <td>R$ {{ h.preco }}</td>
+                <td>{{ h.valido_de }}</td>
+                <td>{{ h.valido_ate|default:"Atual" }}</td>
+                <td>{{ h.situacao }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>6. Herança de Tabelas Nativa </h2>
+    <form method="POST" action="/consultas/">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="registrar_manutencao">
+        <strong>Nova Manutenção:</strong>
+        <select name="id_veiculo" required>
+            {% for v in veiculos %}
+                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="oficina" placeholder="Oficina" required>
+        <input type="text" name="tipo_servico" placeholder="Tipo de serviço" required>
+        <input type="number" step="0.01" name="custo" placeholder="Custo (R$)" required>
+        <input type="text" name="descricao" placeholder="Descrição" required>
+        <button type="submit">Registrar Manutenção</button>
+    </form>
+    <br>
+    <form method="POST" action="/consultas/">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="registrar_test_drive">
+        <strong>Novo Test-Drive:</strong>
+        <select name="id_veiculo" required>
+            {% for v in veiculos %}
+                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
+            {% endfor %}
+        </select>
+        <select name="id_cliente" required>
+            {% for c in clientes %}
+                <option value="{{ c.id_cliente }}">{{ c.nome }}</option>
+            {% endfor %}
+        </select>
+        <select name="id_colaborador" required>
+            {% for col in colaboradores %}
+                <option value="{{ col.id_colaborador }}">{{ col.nome }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="duracao_minutos" min="1" placeholder="Minutos" style="width:80px" required>
+        <input type="number" name="avaliacao" min="1" max="5" placeholder="Nota 1-5" style="width:75px">
+        <input type="text" name="descricao" placeholder="Observações" required>
+        <button type="submit">Registrar Test-Drive</button>
+    </form>
+    <br>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>Tipo (tableoid)</th><th>Veículo</th><th>Data</th><th>Descrição</th><th>Detalhes do Subtipo</th></tr>
+        </thead>
+        <tbody>
+            {% for ev in linha_do_tempo %}
+            <tr>
+                <td><strong>{{ ev.tipo_evento }}</strong></td>
+                <td>#{{ ev.id_veiculo }} - {{ ev.marca }} {{ ev.modelo }}</td>
+                <td>{{ ev.data_evento }}</td>
+                <td>{{ ev.descricao }}</td>
+                <td>
+                    {% if ev.tipo_evento == 'Manutenção' %}
+                        Oficina: {{ ev.oficina }} | Serviço: {{ ev.tipo_servico }} | Custo: R$ {{ ev.custo }}
+                    {% else %}
+                        Cliente: {{ ev.cliente_test_drive }} | Vendedor: {{ ev.colaborador_test_drive }} | {{ ev.duracao_minutos }} min | Nota: {{ ev.avaliacao|default:"-" }}/5
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>7. Relatórios Gerenciais </h2>
+
+    <h3>Estoque por Marca e Categoria (GROUP BY + HAVING)</h3>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>Marca</th><th>Categoria</th><th>Total</th><th>Disponíveis</th><th>Preço Médio</th><th>Menor</th><th>Maior</th><th>Valor Total</th></tr>
+        </thead>
+        <tbody>
+            {% for r in relatorio_estoque %}
+            <tr>
+                <td>{{ r.marca }}</td><td>{{ r.categoria }}</td><td>{{ r.total_veiculos }}</td>
+                <td>{{ r.disponiveis }}</td><td>R$ {{ r.preco_medio }}</td><td>R$ {{ r.menor_preco }}</td>
+                <td>R$ {{ r.maior_preco }}</td><td>R$ {{ r.valor_total_estoque }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Desempenho de Vendedores </h3>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>Posição</th><th>Colaborador</th><th>Cargo</th><th>Comissão (%)</th><th>Vendas</th><th>Faturamento</th><th>Comissão Acumulada</th></tr>
+        </thead>
+        <tbody>
+            {% for r in relatorio_vendedores %}
+            <tr>
+                <td>#{{ r.posicao }}</td><td>{{ r.nome_colaborador }}</td><td>{{ r.cargo }}</td>
+                <td>{{ r.comissao_percentual }}%</td><td>{{ r.total_vendas }}</td>
+                <td>R$ {{ r.faturamento_total }}</td><td>R$ {{ r.comissao_acumulada }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Veículos com Preço Acima ou Igual à Média da Categoria (Subconsulta Correlacionada)</h3>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr><th>ID</th><th>Veículo</th><th>Categoria</th><th>Preço</th><th>Média da Categoria</th></tr>
+        </thead>
+        <tbody>
+            {% for r in acima_media %}
+            <tr>
+                <td>{{ r.id_veiculo }}</td><td>{{ r.marca }} {{ r.modelo }}</td>
+                <td>{{ r.categoria }}</td><td>R$ {{ r.preco }}</td><td>R$ {{ r.media_categoria }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

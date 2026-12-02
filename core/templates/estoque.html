@@ -1,21 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aura Motors - Gestão de Estoque</title>
+    <title>Aura Motors - Gestão de Estoque Normalizado</title>
 </head>
 <body>
 
     <h1>Aura Motors</h1>
-    <h2>Gestão de Estoque, Marcas e Montadoras</h2>
+    <h2>Gestão de Estoque Normalizado </h2>
     <hr>
 
     <nav>
-        <a href="/vendas/">Vendas</a> | 
-        <a href="/pessoas/">Pessoas</a> | 
-        <a href="/estoque/">Estoque</a>
+        <a href="/vendas/">Vendas</a> |
+        <a href="/pessoas/">Pessoas</a> |
+        <a href="/estoque/">Estoque</a> |
+        <a href="/consultas/">Consultas Avançadas</a>
     </nav>
     <hr>
 
@@ -29,46 +29,58 @@
     {% endif %}
 
     <h2>Cadastrar Veículo</h2>
-
     <form method="POST" action="{% url 'estoque' %}">
         {% csrf_token %}
         <input type="hidden" name="acao" value="inserir_veiculo">
 
-        <label>Modelo:</label>
-        <input type="text" name="modelo" required>
+        <label>Modelo (Marca / Categoria):</label>
+        <select name="id_modelo" required>
+            <option value="">Selecione</option>
+            {% for mod in modelos %}
+                <option value="{{ mod.id_modelo }}">{{ mod.nome_marca }} {{ mod.nome_modelo }} ({{ mod.nome_categoria }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Filial:</label>
+        <select name="id_filial" required>
+            <option value="">Selecione</option>
+            {% for f in filiais %}
+                <option value="{{ f.id_filial }}">{{ f.nome_filial }} ({{ f.cidade }}/{{ f.estado }})</option>
+            {% endfor %}
+        </select>
 
         <label>Ano:</label>
-        <input type="number" name="ano" min="1886" required>
+        <input type="number" name="ano_fabricacao" min="1886" max="2100" value="2025" required>
 
-        <label>Preço:</label>
-        <input type="number" name="preco" min="0" step="0.01" required>
+        <label>Cor:</label>
+        <input type="text" name="cor" required>
+
+        <label>Motorização:</label>
+        <input type="text" name="motorizacao" required>
+
+        <label>Quilometragem:</label>
+        <input type="number" name="quilometragem" min="0" value="0" required>
+
+        <label>Preço (R$):</label>
+        <input type="number" name="preco" min="1" step="0.01" required>
 
         <label>Status:</label>
-        <input type="text" name="status" required>
-
-        <label>Montadora:</label>
-        <select name="id_montadora" required>
-            <option value="">Selecione</option>
-            {% for montadora in montadoras %}
-                <option value="{{ montadora.0 }}">{{ montadora.1 }}</option>
+        <select name="status" required>
+            {% for st in status_opcoes %}
+                <option value="{{ st }}">{{ st }}</option>
             {% endfor %}
         </select>
+        <br><br>
 
-        <label>Marca:</label>
-        <select name="id_marca" required>
-            <option value="">Selecione</option>
-            {% for marca in marcas %}
-                <option value="{{ marca.0 }}">{{ marca.1 }}</option>
-            {% endfor %}
-        </select>
+        <label>Especificações Extras:</label>
+        <input type="text" name="especificacoes_extras" size="45" value='{"potencia_cv": 150, "cambio": "Automático", "combustivel": "Flex"}'>
 
-        <label>Categoria:</label>
-        <select name="id_categoria" required>
-            <option value="">Selecione</option>
-            {% for c in categorias %}
-                <option value="{{ c.0 }}">{{ c.1 }}</option>
-            {% endfor %}
-        </select>
+        <label>Tags:</label>
+        <input type="text" name="tags" size="30" placeholder="unico_dono, garantia_fabrica">
+        <br><br>
+
+        <label>Descrição do Anúncio:</label>
+        <input type="text" name="descricao_anuncio" size="70" placeholder="Descrição detalhada para busca por palavras-chave...">
 
         <button type="submit">Cadastrar Veículo</button>
     </form>
@@ -76,18 +88,20 @@
     <hr>
 
     <h2>Veículos em Estoque</h2>
-
     <table border="1" cellpadding="6">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Modelo</th>
-                <th>Ano</th>
-                <th>Preço</th>
-                <th>Status</th>
-                <th>Montadora</th>
-                <th>Marca</th>
+                <th>Modelo / Marca / Montadora</th>
                 <th>Categoria</th>
+                <th>Filial</th>
+                <th>Ano</th>
+                <th>Cor</th>
+                <th>Motorização</th>
+                <th>KM</th>
+                <th>Preço (R$)</th>
+                <th>Status</th>
+                <th>Opcionais </th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -95,150 +109,202 @@
             {% for v in veiculos %}
             <tr>
                 <td>
-                    {{ v.0 }}
-                    <form id="veiculo-{{ v.0 }}" method="POST"
-                          action="{% url 'estoque' %}">
+                    {{ v.id_veiculo }}
+                    <form id="veiculo-{{ v.id_veiculo }}" method="POST" action="{% url 'estoque' %}">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="atualizar_veiculo">
-                        <input type="hidden" name="id_veiculo"
-                               value="{{ v.0 }}">
+                        <input type="hidden" name="acao" value="atualizar_veiculo">
+                        <input type="hidden" name="id_veiculo" value="{{ v.id_veiculo }}">
                     </form>
                 </td>
                 <td>
-                    <input form="veiculo-{{ v.0 }}"
-                           name="modelo" value="{{ v.1 }}" required>
+                    <select form="veiculo-{{ v.id_veiculo }}" name="id_modelo" required>
+                        {% for mod in modelos %}
+                        <option value="{{ mod.id_modelo }}" {% if mod.id_modelo == v.id_modelo %}selected{% endif %}>
+                            {{ mod.nome_marca }} {{ mod.nome_modelo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <br><small>{{ v.montadora }}</small>
                 </td>
+                <td>{{ v.categoria }}</td>
                 <td>
-                    <input form="veiculo-{{ v.0 }}" type="number"
-                           name="ano" value="{{ v.2 }}" required>
-                </td>
-                <td>
-                    <input form="veiculo-{{ v.0 }}" type="number"
-                           name="preco" step="0.01" min="0"
-                           value="{{ v.3 }}" required>
-                </td>
-                <td>
-                    <input form="veiculo-{{ v.0 }}"
-                           name="status" value="{{ v.4 }}" required>
-                </td>
-                <td>
-                    <select form="veiculo-{{ v.0 }}"
-                            name="id_montadora" required>
-                        {% for m in montadoras %}
-                        <option value="{{ m.0 }}"
-                            {% if m.0 == v.5 %}selected{% endif %}>
-                            {{ m.1 }}
+                    <select form="veiculo-{{ v.id_veiculo }}" name="id_filial" required>
+                        {% for f in filiais %}
+                        <option value="{{ f.id_filial }}" {% if f.id_filial == v.id_filial %}selected{% endif %}>
+                            {{ f.nome_filial }}
                         </option>
                         {% endfor %}
                     </select>
                 </td>
                 <td>
-                    <select form="veiculo-{{ v.0 }}"
-                            name="id_marca" required>
-                        {% for m in marcas %}
-                        <option value="{{ m.0 }}"
-                            {% if m.0 == v.6 %}selected{% endif %}>
-                            {{ m.1 }}
-                        </option>
+                    <input form="veiculo-{{ v.id_veiculo }}" type="number" name="ano_fabricacao" value="{{ v.ano_fabricacao }}" style="width:65px" required>
+                </td>
+                <td>
+                    <input form="veiculo-{{ v.id_veiculo }}" type="text" name="cor" value="{{ v.cor }}" style="width:100px" required>
+                </td>
+                <td>
+                    <input form="veiculo-{{ v.id_veiculo }}" type="text" name="motorizacao" value="{{ v.motorizacao }}" style="width:130px" required>
+                </td>
+                <td>
+                    <input form="veiculo-{{ v.id_veiculo }}" type="number" name="quilometragem" value="{{ v.quilometragem }}" style="width:75px" required>
+                </td>
+                <td>
+                    <input form="veiculo-{{ v.id_veiculo }}" type="number" step="0.01" min="1" name="preco" value="{{ v.preco }}" style="width:100px" required>
+                </td>
+                <td>
+                    <select form="veiculo-{{ v.id_veiculo }}" name="status" required>
+                        {% for st in status_opcoes %}
+                        <option value="{{ st }}" {% if st == v.status %}selected{% endif %}>{{ st }}</option>
                         {% endfor %}
                     </select>
                 </td>
-
+                <td><small>{{ v.opcionais }}</small></td>
                 <td>
-                    <select form="veiculo-{{ v.0 }}"
-                            name="id_categoria" required>
-                        {% for c in categorias %}
-                        <option value="{{ c.0 }}"
-                            {% if c.0 == v.7 %}selected{% endif %}>
-                            {{ c.1 }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </td>
-
-                <td>
-                    <button type="submit" form="veiculo-{{ v.0 }}">
-                        Atualizar
-                    </button>
-
-                    <form method="POST" action="{% url 'estoque' %}">
+                    <button type="submit" form="veiculo-{{ v.id_veiculo }}">Atualizar</button>
+                    <form method="POST" action="{% url 'estoque' %}" style="display:inline;">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="remover_veiculo">
-                        <input type="hidden" name="id_veiculo"
-                               value="{{ v.0 }}">
-                        <button type="submit"
-                            onclick="return confirm('Remover este veículo?')">
-                            Remover
-                        </button>
+                        <input type="hidden" name="acao" value="remover_veiculo">
+                        <input type="hidden" name="id_veiculo" value="{{ v.id_veiculo }}">
+                        <button type="submit" onclick="return confirm('Remover este veículo?')">Remover</button>
                     </form>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="9">Nenhum veículo cadastrado.</td></tr>
+            <tr><td colspan="12">Nenhum veículo cadastrado.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 
     <hr>
 
-    <h2>Gerenciar Marcas</h2>
-
-    <h3>Cadastrar Marca</h3>
+    <h2>Gerenciar Modelos de Veículo</h2>
     <form method="POST" action="{% url 'estoque' %}">
         {% csrf_token %}
-        <input type="hidden" name="acao" value="inserir_marca">
-        <label>Nome da marca:</label>
-        <input type="text" name="nome_marca" required>
-        <button type="submit">Adicionar Marca</button>
+        <input type="hidden" name="acao" value="inserir_modelo">
+        <label>Nome do Modelo:</label>
+        <input type="text" name="nome_modelo" required>
+        <label>Marca:</label>
+        <select name="id_marca" required>
+            {% for m in marcas %}
+                <option value="{{ m.id_marca }}">{{ m.nome_marca }} ({{ m.nome_montadora }})</option>
+            {% endfor %}
+        </select>
+        <label>Categoria:</label>
+        <select name="id_categoria" required>
+            {% for c in categorias %}
+                <option value="{{ c.id_categoria }}">{{ c.nome_categoria }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Adicionar Modelo</button>
     </form>
 
-    <h3>Marcas Cadastradas</h3>
     <table border="1" cellpadding="6">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Nome da Marca</th>
+                <th>Modelo</th>
+                <th>Marca</th>
+                <th>Categoria</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mod in modelos %}
+            <tr>
+                <td>{{ mod.id_modelo }}</td>
+                <td>
+                    <form id="modelo-{{ mod.id_modelo }}" method="POST" action="{% url 'estoque' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="atualizar_modelo">
+                        <input type="hidden" name="id_modelo" value="{{ mod.id_modelo }}">
+                        <input type="text" name="nome_modelo" value="{{ mod.nome_modelo }}" required>
+                    </form>
+                </td>
+                <td>
+                    <select form="modelo-{{ mod.id_modelo }}" name="id_marca" required>
+                        {% for m in marcas %}
+                        <option value="{{ m.id_marca }}" {% if m.id_marca == mod.id_marca %}selected{% endif %}>{{ m.nome_marca }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <select form="modelo-{{ mod.id_modelo }}" name="id_categoria" required>
+                        {% for c in categorias %}
+                        <option value="{{ c.id_categoria }}" {% if c.id_categoria == mod.id_categoria %}selected{% endif %}>{{ c.nome_categoria }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <button type="submit" form="modelo-{{ mod.id_modelo }}">Atualizar</button>
+                    <form method="POST" action="{% url 'estoque' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="remover_modelo">
+                        <input type="hidden" name="id_modelo" value="{{ mod.id_modelo }}">
+                        <button type="submit" onclick="return confirm('Remover este modelo?')">Remover</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Gerenciar Marcas </h2>
+    <form method="POST" action="{% url 'estoque' %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="inserir_marca">
+        <label>Nome da Marca:</label>
+        <input type="text" name="nome_marca" required>
+        <label>Montadora:</label>
+        <select name="id_montadora" required>
+            {% for mt in montadoras %}
+                <option value="{{ mt.id_montadora }}">{{ mt.nome_montadora }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Adicionar Marca</button>
+    </form>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Marca</th>
+                <th>Montadora</th>
                 <th>Ações</th>
             </tr>
         </thead>
         <tbody>
             {% for m in marcas %}
             <tr>
-                <td>{{ m.0 }}</td>
+                <td>{{ m.id_marca }}</td>
                 <td>
-                    <form id="marca-{{ m.0 }}" method="POST"
-                          action="{% url 'estoque' %}">
+                    <form id="marca-{{ m.id_marca }}" method="POST" action="{% url 'estoque' %}">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="atualizar_marca">
-                        <input type="hidden" name="id_marca"
-                               value="{{ m.0 }}">
-                        <input type="text" name="nome_marca"
-                               value="{{ m.1 }}" required>
+                        <input type="hidden" name="acao" value="atualizar_marca">
+                        <input type="hidden" name="id_marca" value="{{ m.id_marca }}">
+                        <input type="text" name="nome_marca" value="{{ m.nome_marca }}" required>
                     </form>
                 </td>
                 <td>
-                    <button type="submit" form="marca-{{ m.0 }}">
-                        Atualizar
-                    </button>
-
-                    <form method="POST" action="{% url 'estoque' %}">
+                    <select form="marca-{{ m.id_marca }}" name="id_montadora" required>
+                        {% for mt in montadoras %}
+                        <option value="{{ mt.id_montadora }}" {% if mt.id_montadora == m.id_montadora %}selected{% endif %}>
+                            {{ mt.nome_montadora }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <button type="submit" form="marca-{{ m.id_marca }}">Atualizar</button>
+                    <form method="POST" action="{% url 'estoque' %}" style="display:inline;">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="remover_marca">
-                        <input type="hidden" name="id_marca"
-                               value="{{ m.0 }}">
-                        <button type="submit"
-                            onclick="return confirm('Remover esta marca?')">
-                            Remover
-                        </button>
+                        <input type="hidden" name="acao" value="remover_marca">
+                        <input type="hidden" name="id_marca" value="{{ m.id_marca }}">
+                        <button type="submit" onclick="return confirm('Remover esta marca?')">Remover</button>
                     </form>
                 </td>
             </tr>
-            {% empty %}
-            <tr><td colspan="3">Nenhuma marca cadastrada.</td></tr>
             {% endfor %}
         </tbody>
     </table>
@@ -246,116 +312,84 @@
     <hr>
 
     <h2>Gerenciar Montadoras</h2>
-
-    <h3>Cadastrar Montadora</h3>
     <form method="POST" action="{% url 'estoque' %}">
         {% csrf_token %}
         <input type="hidden" name="acao" value="inserir_montadora">
-        <label>Nome da montadora:</label>
+        <label>Nome:</label>
         <input type="text" name="nome_montadora" required>
+        <label>País de Origem:</label>
+        <input type="text" name="pais_origem" value="Brasil">
         <button type="submit">Adicionar Montadora</button>
     </form>
 
-    <h3>Montadoras Cadastradas</h3>
     <table border="1" cellpadding="6">
         <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome da Montadora</th>
-                <th>Ações</th>
-            </tr>
+            <tr><th>ID</th><th>Montadora</th><th>País</th><th>Ações</th></tr>
         </thead>
         <tbody>
-            {% for m in montadoras %}
+            {% for mt in montadoras %}
             <tr>
-                <td>{{ m.0 }}</td>
+                <td>{{ mt.id_montadora }}</td>
                 <td>
-                    <form id="montadora-{{ m.0 }}" method="POST"
-                          action="{% url 'estoque' %}">
+                    <form id="montadora-{{ mt.id_montadora }}" method="POST" action="{% url 'estoque' %}">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="atualizar_montadora">
-                        <input type="hidden" name="id_montadora"
-                               value="{{ m.0 }}">
-                        <input type="text" name="nome_montadora"
-                               value="{{ m.1 }}" required>
+                        <input type="hidden" name="acao" value="atualizar_montadora">
+                        <input type="hidden" name="id_montadora" value="{{ mt.id_montadora }}">
+                        <input type="text" name="nome_montadora" value="{{ mt.nome_montadora }}" required>
                     </form>
                 </td>
                 <td>
-                    <button type="submit"
-                            form="montadora-{{ m.0 }}">
-                        Atualizar
-                    </button>
-
-                    <form method="POST" action="{% url 'estoque' %}">
+                    <input form="montadora-{{ mt.id_montadora }}" type="text" name="pais_origem" value="{{ mt.pais_origem }}" required>
+                </td>
+                <td>
+                    <button type="submit" form="montadora-{{ mt.id_montadora }}">Atualizar</button>
+                    <form method="POST" action="{% url 'estoque' %}" style="display:inline;">
                         {% csrf_token %}
-                        <input type="hidden" name="acao"
-                               value="remover_montadora">
-                        <input type="hidden" name="id_montadora"
-                               value="{{ m.0 }}">
-                        <button type="submit"
-                            onclick="return confirm('Remover esta montadora?')">
-                            Remover
-                        </button>
+                        <input type="hidden" name="acao" value="remover_montadora">
+                        <input type="hidden" name="id_montadora" value="{{ mt.id_montadora }}">
+                        <button type="submit" onclick="return confirm('Remover esta montadora?')">Remover</button>
                     </form>
                 </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3">Nenhuma montadora cadastrada.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
     <hr>
 
-    <h2>Gerenciar Categorias</h2>
-
-    <h3>Cadastrar Categoria</h3>
+    <h2>Gerenciar Categorias e Opcionais </h2>
     <form method="POST" action="{% url 'estoque' %}">
         {% csrf_token %}
         <input type="hidden" name="acao" value="inserir_categoria">
-        <label>Nome da categoria:</label>
+        <label>Nova Categoria:</label>
         <input type="text" name="nome_categoria" required>
         <button type="submit">Adicionar Categoria</button>
     </form>
-
-    <h3>Categorias Cadastradas</h3>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome da Categoria</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for c in categorias %}
-            <tr>
-                <td>{{ c.0 }}</td>
-                <td>
-                    <form id="categoria-{{ c.0 }}" method="POST" action="{% url 'estoque' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="acao" value="atualizar_categoria">
-                        <input type="hidden" name="id_categoria" value="{{ c.0 }}">
-                        <input type="text" name="nome_categoria" value="{{ c.1 }}" required>
-                    </form>
-                </td>
-                <td>
-                    <button type="submit" form="categoria-{{ c.0 }}">Atualizar</button>
-
-                    <form method="POST" action="{% url 'estoque' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="acao" value="remover_categoria">
-                        <input type="hidden" name="id_categoria" value="{{ c.0 }}">
-                        <button type="submit" onclick="return confirm('Remover esta categoria?')">Remover</button>
-                    </form>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="3">Nenhuma categoria cadastrada.</td></tr>
+    <br>
+    <form method="POST" action="{% url 'estoque' %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="inserir_opcional">
+        <label>Novo Opcional:</label>
+        <input type="text" name="nome_opcional" required>
+        <button type="submit">Adicionar Opcional</button>
+    </form>
+    <br>
+    <form method="POST" action="{% url 'estoque' %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="associar_opcional">
+        <label>Associar Opcional ao Veículo:</label>
+        <select name="id_veiculo" required>
+            {% for v in veiculos %}
+                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
             {% endfor %}
-        </tbody>
-    </table>
+        </select>
+        <select name="id_opcional" required>
+            {% for o in opcionais %}
+                <option value="{{ o.id_opcional }}">{{ o.nome_opcional }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Associar</button>
+    </form>
+
 </body>
 </html>
