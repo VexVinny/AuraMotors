@@ -119,7 +119,7 @@ a:focus-visible {
 
 /* Hero */
 .hero {
-    background: linear-gradient(135deg, var(--surface) 0%, #171a0e 100%);
+    background: linear-gradient(150deg, var(--surface) 0%, #171a0e 10%);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 36px 32px;
