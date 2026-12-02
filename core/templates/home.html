@@ -1,56 +1,123 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aura Motors - Página Inicial</title>
+    <link rel="stylesheet" href="{% static 'core/home.css' %}">
 </head>
 <body>
-    <header>
-        <h1>Aura Motors</h1>
-        <p>Sistema de Gestão de Concessionária</p>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <i class="brand-mark" aria-hidden="true"></i>
+                Aura <span>Motors</span>
+            </a>
+
+            <nav class="nav" aria-label="Navegação principal">
+                <a href="{% url 'home' %}" class="nav-link active" aria-current="page">Início</a>
+                <a href="{% url 'estoque' %}" class="nav-link">Estoque</a>
+                <a href="{% url 'vendas' %}" class="nav-link">Vendas</a>
+                <a href="{% url 'pessoas' %}" class="nav-link">Pessoas</a>
+                <a href="{% url 'consultas' %}" class="nav-link">Consultas</a>
+            </nav>
+        </div>
     </header>
 
-    <hr>
+    <main class="main">
+        <div class="container">
+            <section class="hero">
+                <span class="hero-tag">Sistema de Gestão</span>
+                <h1>Painel da Concessionária <span>Aura Motors</span></h1>
+                <p>
+                    Acesse os módulos de estoque, vendas, pessoas e consultas avançadas
+                    integrados ao banco de dados PostgreSQL.
+                </p>
+                <div class="hero-actions">
+                    <a href="{% url 'estoque' %}" class="btn btn-primary">Acessar Estoque</a>
+                    <a href="{% url 'consultas' %}" class="btn btn-outline">Consultas Avançadas</a>
+                </div>
+            </section>
 
-    <nav aria-label="Navegação principal">
-        <a href="{% url 'home' %}">Início</a> |
-        <a href="{% url 'estoque' %}">Estoque</a> |
-        <a href="{% url 'vendas' %}">Vendas</a> |
-        <a href="{% url 'pessoas' %}">Pessoas</a> |
-        <a href="{% url 'consultas' %}">Consultas Avançadas</a>
-    </nav>
+            <section aria-labelledby="modulos-titulo">
+                <div class="section-header">
+                    <h2 id="modulos-titulo">Rotas do Sistema</h2>
+                    <span>5 módulos disponíveis</span>
+                </div>
 
-    <hr>
+                <div class="cards-grid">
+                    <a href="{% url 'estoque' %}" class="card">
+                        <div class="card-top">
+                            <span class="card-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.2-5.2A2 2 0 0 1 6 5.5h12a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2"/>
+                                    <circle cx="7.5" cy="17.5" r="2.5"/>
+                                    <circle cx="16.5" cy="17.5" r="2.5"/>
+                                </svg>
+                            </span>
+                            <span class="card-route">/estoque/</span>
+                        </div>
+                        <h3>Estoque</h3>
+                        <p>Veículos, modelos, marcas, montadoras, categorias, filiais e opcionais.</p>
+                        <span class="card-cta">Abrir módulo &rarr;</span>
+                    </a>
 
-    <main>
-        <section>
-            <h2>Módulos do Sistema</h2>
-            <ul>
-                <li>
-                    <a href="{% url 'estoque' %}"><strong>Estoque</strong></a> —
-                    Veículos, modelos, marcas, montadoras, categorias, filiais e opcionais.
-                </li>
-                <li>
-                    <a href="{% url 'vendas' %}"><strong>Vendas</strong></a> —
-                    Cadastro de vendas, itens da venda e veículos nunca vendidos.
-                </li>
-                <li>
-                    <a href="{% url 'pessoas' %}"><strong>Pessoas</strong></a> —
-                    Clientes, colaboradores, cargos e telefones.
-                </li>
-                <li>
-                    <a href="{% url 'consultas' %}"><strong>Consultas Avançadas</strong></a> —
-                    Filtros do catálogo, busca textual, JSONB/Tags/XML, consultas espaciais, histórico de preços, eventos e relatórios.
-                </li>
-            </ul>
-        </section>
+                    <a href="{% url 'vendas' %}" class="card">
+                        <div class="card-top">
+                            <span class="card-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9" cy="20" r="1.5"/>
+                                    <circle cx="17" cy="20" r="1.5"/>
+                                    <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.5L21 7H6"/>
+                                </svg>
+                            </span>
+                            <span class="card-route">/vendas/</span>
+                        </div>
+                        <h3>Vendas</h3>
+                        <p>Cadastro de vendas, itens da venda e veículos nunca vendidos.</p>
+                        <span class="card-cta">Abrir módulo &rarr;</span>
+                    </a>
+
+                    <a href="{% url 'pessoas' %}" class="card">
+                        <div class="card-top">
+                            <span class="card-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </span>
+                            <span class="card-route">/pessoas/</span>
+                        </div>
+                        <h3>Pessoas</h3>
+                        <p>Clientes, colaboradores, cargos e telefones cadastrados.</p>
+                        <span class="card-cta">Abrir módulo &rarr;</span>
+                    </a>
+
+                    <a href="{% url 'consultas' %}" class="card">
+                        <div class="card-top">
+                            <span class="card-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="7"/>
+                                    <path d="m20 20-3.5-3.5"/>
+                                </svg>
+                            </span>
+                            <span class="card-route">/consultas/</span>
+                        </div>
+                        <h3>Consultas Avançadas</h3>
+                        <p>Filtros do catálogo, busca textual, JSONB/Tags/XML, espacial, histórico e relatórios.</p>
+                        <span class="card-cta">Abrir módulo &rarr;</span>
+                    </a>
+            </section>
+        </div>
     </main>
 
-    <hr>
-
-    <footer>
-        <p>Aura Motors</p>
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>Aura Motors</span>
+        </div>
     </footer>
 </body>
 </html>
