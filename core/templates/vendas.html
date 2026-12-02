@@ -1,222 +1,358 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Aura Motors - Módulo de Vendas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Motors - Vendas</title>
+    <link rel="stylesheet" href="{% static 'core/home.css' %}">
+    <link rel="stylesheet" href="{% static 'core/modulos.css' %}">
+    <link rel="stylesheet" href="{% static 'core/vendas.css' %}">
 </head>
 <body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <i class="brand-mark" aria-hidden="true"></i>
+                Aura <span>Motors</span>
+            </a>
 
-    <h1>Aura Motors</h1>
-    <h2>Gestão de Vendas e Itens de Venda</h2>
-    <hr>
+            <nav class="nav" aria-label="Navegação principal">
+                <a href="{% url 'home' %}" class="nav-link">Início</a>
+                <a href="{% url 'estoque' %}" class="nav-link">Estoque</a>
+                <a href="{% url 'vendas' %}" class="nav-link active" aria-current="page">Vendas</a>
+                <a href="{% url 'pessoas' %}" class="nav-link">Pessoas</a>
+                <a href="{% url 'consultas' %}" class="nav-link">Consultas</a>
+            </nav>
+        </div>
+    </header>
 
-    <nav>
-        <a href="{% url 'home' %}">Início</a> |
-        <a href="/vendas/">Vendas</a> |
-        <a href="/pessoas/">Pessoas</a> |
-        <a href="/estoque/">Estoque</a> |
-        <a href="/consultas/">Consultas Avançadas</a>
-    </nav>
-    <hr>
+    <main class="main">
+        <div class="container">
+            <section class="hero page-hero">
+                <div class="page-hero-head">
+                    <div>
+                        <span class="hero-tag">Módulo de Vendas</span>
+                        <h1>Gestão de <span>Vendas</span></h1>
+                        <p>
+                            Registro de vendas, itens da venda e relatório de veículos
+                            do estoque que nunca foram vendidos.
+                        </p>
+                    </div>
 
-    <h1>Módulo de Vendas</h1>
+                    <div class="quick-nav" aria-label="Atalhos das seções">
+                        <a href="#form-venda" class="quick-link">{% if venda_para_editar %}Editar Venda{% else %}Nova Venda{% endif %}</a>
+                        <a href="#historico" class="quick-link">Histórico</a>
+                        {% if venda_selecionada_id %}<a href="#itens-venda" class="quick-link">Itens da Venda</a>{% endif %}
+                        <a href="#nunca-vendidos" class="quick-link">Nunca Vendidos</a>
+                    </div>
+                </div>
 
-    {% if mensagem %}
-        <p><strong>SUCESSO: {{ mensagem }}</strong></p>
-    {% endif %}
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Vendas</span>
+                        <span class="stat-value">{{ vendas|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Sem Venda</span>
+                        <span class="stat-value">{{ veiculos_sem_venda|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Clientes</span>
+                        <span class="stat-value">{{ clientes|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Colaboradores</span>
+                        <span class="stat-value">{{ colaboradores|length }}</span>
+                    </div>
+                </div>
+            </section>
 
-    {% if erro %}
-        <p><strong>ERRO: {{ erro }}</strong></p>
-    {% endif %}
+            {% if mensagem or erro %}
+            <div class="alerts" role="status" aria-live="polite">
+                {% if mensagem %}
+                <div class="alert alert-success">{{ mensagem }}</div>
+                {% endif %}
+                {% if erro %}
+                <div class="alert alert-error">{{ erro }}</div>
+                {% endif %}
+            </div>
+            {% endif %}
 
-    {% if venda_para_editar %}
-        <h2>Editar Venda #{{ venda_para_editar.id_venda }}</h2>
-        <form method="POST" action="/vendas/">
-            {% csrf_token %}
-            <input type="hidden" name="acao" value="atualizar">
-            <input type="hidden" name="id_venda" value="{{ venda_para_editar.id_venda }}">
+            <!-- Formulário de venda -->
+            <section id="form-venda" class="module-section" aria-labelledby="titulo-form-venda">
+                {% if venda_para_editar %}
+                <div class="section-header">
+                    <h2 id="titulo-form-venda">Editar Venda #{{ venda_para_editar.id_venda }}</h2>
+                    <span>alterar cliente e colaborador</span>
+                </div>
 
-            <label>Cliente:</label><br>
-            <select name="id_cliente" required>
-                {% for c in clientes %}
-                    <option value="{{ c.id_cliente }}" {% if c.id_cliente == venda_para_editar.id_cliente %}selected{% endif %}>
-                        #{{ c.id_cliente }} - {{ c.nome }}
-                    </option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>Colaborador (Vendedor):</label><br>
-            <select name="id_colaborador" required>
-                {% for col in colaboradores %}
-                    <option value="{{ col.id_colaborador }}" {% if col.id_colaborador == venda_para_editar.id_colaborador %}selected{% endif %}>
-                        #{{ col.id_colaborador }} - {{ col.nome }} ({{ col.cargo }})
-                    </option>
-                {% endfor %}
-            </select><br><br>
-
-            <p>Valor Total: <strong>R$ {{ venda_para_editar.valor_total }}</strong></p>
-
-            <button type="submit">Salvar Alterações</button>
-            <a href="/vendas/">Cancelar Edição</a>
-        </form>
-    {% else %}
-        <h2>Cadastrar Nova Venda</h2>
-        <form method="POST" action="/vendas/">
-            {% csrf_token %}
-            <input type="hidden" name="acao" value="cadastrar">
-
-            <label>Cliente:</label><br>
-            <select name="id_cliente" required>
-                {% for c in clientes %}
-                    <option value="{{ c.id_cliente }}">#{{ c.id_cliente }} - {{ c.nome }}</option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>Colaborador (Vendedor):</label><br>
-            <select name="id_colaborador" required>
-                {% for col in colaboradores %}
-                    <option value="{{ col.id_colaborador }}">#{{ col.id_colaborador }} - {{ col.nome }} ({{ col.cargo }})</option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>Veículo Disponível:</label><br>
-            <select name="id_veiculo" required>
-                {% for v in veiculos_sem_venda %}
-                    <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }} ({{ v.ano_fabricacao }}) - R$ {{ v.preco }}</option>
-                {% endfor %}
-            </select><br><br>
-
-            <button type="submit">Registrar Venda</button>
-        </form>
-    {% endif %}
-
-    <hr>
-
-    <h2>Histórico de Vendas Registradas</h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID Venda</th>
-                <th>Data</th>
-                <th>Itens</th>
-                <th>Valor Total</th>
-                <th>Cliente</th>
-                <th>Colaborador (Cargo)</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for venda in vendas %}
-            <tr>
-                <td>{{ venda.id_venda }}</td>
-                <td>{{ venda.data_venda }}</td>
-                <td>{{ venda.qtd_itens }}</td>
-                <td>R$ {{ venda.valor_total }}</td>
-                <td>{{ venda.nome_cliente }}</td>
-                <td>{{ venda.nome_colaborador }} ({{ venda.cargo_colaborador }})</td>
-                <td>
-                    <a href="/vendas/?venda_id={{ venda.id_venda }}">Ver Itens</a> |
-                    <a href="/vendas/?editar_id={{ venda.id_venda }}">Editar</a> |
-                    <form method="POST" action="/vendas/" style="display:inline;">
+                <div class="panel venda-destaque">
+                    <form method="POST" action="{% url 'vendas' %}" class="form-grid">
                         {% csrf_token %}
-                        <input type="hidden" name="acao" value="excluir">
-                        <input type="hidden" name="id_venda" value="{{ venda.id_venda }}">
-                        <button type="submit" onclick="return confirm('Cancelar/excluir a Venda #{{ venda.id_venda }}?');">Excluir</button>
+                        <input type="hidden" name="acao" value="atualizar">
+                        <input type="hidden" name="id_venda" value="{{ venda_para_editar.id_venda }}">
+
+                        <div class="field">
+                            <label for="ed-cliente">Cliente</label>
+                            <select id="ed-cliente" class="select" name="id_cliente" required>
+                                {% for c in clientes %}
+                                <option value="{{ c.id_cliente }}" {% if c.id_cliente == venda_para_editar.id_cliente %}selected{% endif %}>
+                                    #{{ c.id_cliente }} - {{ c.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="ed-colab">Colaborador (Vendedor)</label>
+                            <select id="ed-colab" class="select" name="id_colaborador" required>
+                                {% for col in colaboradores %}
+                                <option value="{{ col.id_colaborador }}" {% if col.id_colaborador == venda_para_editar.id_colaborador %}selected{% endif %}>
+                                    #{{ col.id_colaborador }} - {{ col.nome }} ({{ col.cargo }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label">Valor Total</span>
+                            <div class="static-value">R$ {{ venda_para_editar.valor_total }}</div>
+                        </div>
+
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                        </div>
+
+                        <div class="form-submit">
+                            <a href="{% url 'vendas' %}" class="btn btn-neutral">Cancelar Edição</a>
+                        </div>
                     </form>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">Nenhuma venda encontrada.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </div>
+                {% else %}
+                <div class="section-header">
+                    <h2 id="titulo-form-venda">Nova Venda</h2>
+                    <span>venda + item + cliente + colaborador</span>
+                </div>
 
-    {% if venda_selecionada_id %}
-        <hr>
-        <h2>Itens da Venda #{{ venda_selecionada_id }}</h2>
+                <div class="panel">
+                    <h3 class="panel-title">Cadastrar Nova Venda</h3>
+                    <form method="POST" action="{% url 'vendas' %}" class="form-grid">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="cadastrar">
 
-        <h3>Adicionar Veículo/Item a esta Venda</h3>
-        <form method="POST" action="/vendas/">
-            {% csrf_token %}
-            <input type="hidden" name="acao" value="adicionar_item">
-            <input type="hidden" name="id_venda" value="{{ venda_selecionada_id }}">
+                        <div class="field">
+                            <label for="nv-cliente">Cliente</label>
+                            <select id="nv-cliente" class="select" name="id_cliente" required>
+                                {% for c in clientes %}
+                                <option value="{{ c.id_cliente }}">#{{ c.id_cliente }} - {{ c.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-            <label>Veículo:</label>
-            <select name="id_veiculo" required>
-                {% for v in veiculos_sem_venda %}
-                    <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }} - R$ {{ v.preco }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit">Adicionar Item</button>
-        </form>
-        <br>
+                        <div class="field">
+                            <label for="nv-colab">Colaborador (Vendedor)</label>
+                            <select id="nv-colab" class="select" name="id_colaborador" required>
+                                {% for col in colaboradores %}
+                                <option value="{{ col.id_colaborador }}">#{{ col.id_colaborador }} - {{ col.nome }} ({{ col.cargo }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-        <table border="1" cellpadding="6">
-            <thead>
-                <tr>
-                    <th>ID Item</th>
-                    <th>Veículo</th>
-                    <th>Ano / Cor</th>
-                    <th>Preço Praticado</th>
-                    <th>Ação</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in itens_venda %}
-                <tr>
-                    <td>{{ item.id_item }}</td>
-                    <td>#{{ item.id_veiculo }} - {{ item.marca }} {{ item.modelo }}</td>
-                    <td>{{ item.ano_fabricacao }} / {{ item.cor }}</td>
-                    <td>R$ {{ item.preco_praticado }}</td>
-                    <td>
-                        <form method="POST" action="/vendas/" style="display:inline;">
-                            {% csrf_token %}
-                            <input type="hidden" name="acao" value="remover_item">
-                            <input type="hidden" name="id_item_venda" value="{{ item.id_item }}">
-                            <input type="hidden" name="id_venda" value="{{ venda_selecionada_id }}">
-                            <button type="submit" onclick="return confirm('Remover este item da venda?');">Remover Item</button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5">Nenhum veículo adicionado a esta venda.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <br>
-        <a href="/vendas/">Fechar Detalhes da Venda</a>
-    {% endif %}
+                        <div class="field">
+                            <label for="nv-veiculo">Veículo Disponível</label>
+                            <select id="nv-veiculo" class="select" name="id_veiculo" required>
+                                {% for v in veiculos_sem_venda %}
+                                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }} ({{ v.ano_fabricacao }}) - R$ {{ v.preco }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-    <hr>
-    <h2>Relatório: Veículos no Estoque Nunca Vendidos</h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID Veículo</th>
-                <th>Marca</th>
-                <th>Modelo</th>
-                <th>Ano</th>
-                <th>Cor</th>
-                <th>Preço</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for veiculo in veiculos_sem_venda %}
-            <tr>
-                <td>{{ veiculo.id_veiculo }}</td>
-                <td>{{ veiculo.marca }}</td>
-                <td>{{ veiculo.modelo }}</td>
-                <td>{{ veiculo.ano_fabricacao }}</td>
-                <td>{{ veiculo.cor }}</td>
-                <td>R$ {{ veiculo.preco }}</td>
-                <td>{{ veiculo.status }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">Todos os veículos do estoque já possuem venda vinculada.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Registrar Venda</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </section>
 
+            <!-- Histórico -->
+            <section id="historico" class="module-section" aria-labelledby="titulo-historico">
+                <div class="section-header">
+                    <h2 id="titulo-historico">Histórico de Vendas</h2>
+                    <span>{{ vendas|length }} registro(s) &middot; venda + cliente + colaborador</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID Venda</th>
+                                <th>Data</th>
+                                <th>Itens</th>
+                                <th>Valor Total</th>
+                                <th>Cliente</th>
+                                <th>Colaborador (Cargo)</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for venda in vendas %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ venda.id_venda }}</span></td>
+                                <td>{{ venda.data_venda }}</td>
+                                <td>{{ venda.qtd_itens }}</td>
+                                <td>R$ {{ venda.valor_total }}</td>
+                                <td>{{ venda.nome_cliente }}</td>
+                                <td>{{ venda.nome_colaborador }} <span class="muted">({{ venda.cargo_colaborador }})</span></td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="{% url 'vendas' %}?venda_id={{ venda.id_venda }}#itens-venda" class="btn btn-sm btn-neutral">Ver Itens</a>
+                                        <a href="{% url 'vendas' %}?editar_id={{ venda.id_venda }}#form-venda" class="btn btn-sm btn-ghost-accent">Editar</a>
+                                        <form method="POST" action="{% url 'vendas' %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="acao" value="excluir">
+                                            <input type="hidden" name="id_venda" value="{{ venda.id_venda }}">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancelar/excluir a Venda #{{ venda.id_venda }}?');">
+                                                Excluir
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Nenhuma venda encontrada.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {% if venda_selecionada_id %}
+            <!-- Itens da venda -->
+            <section id="itens-venda" class="module-section" aria-labelledby="titulo-itens">
+                <div class="section-header">
+                    <h2 id="titulo-itens">Itens da Venda #{{ venda_selecionada_id }}</h2>
+                    <span>{{ itens_venda|length }} item(ns)</span>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title">Adicionar Veículo a esta Venda</h3>
+                    <form method="POST" action="{% url 'vendas' %}" class="form-grid">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="adicionar_item">
+                        <input type="hidden" name="id_venda" value="{{ venda_selecionada_id }}">
+
+                        <div class="field">
+                            <label for="it-veiculo">Veículo</label>
+                            <select id="it-veiculo" class="select" name="id_veiculo" required>
+                                {% for v in veiculos_sem_venda %}
+                                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }} - R$ {{ v.preco }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Adicionar Item</button>
+                        </div>
+
+                        <div class="form-submit">
+                            <a href="{% url 'vendas' %}" class="btn btn-neutral">Fechar Detalhes</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table table-compact">
+                        <thead>
+                            <tr>
+                                <th>ID Item</th>
+                                <th>Veículo</th>
+                                <th>Ano / Cor</th>
+                                <th>Preço Praticado</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens_venda %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ item.id_item }}</span></td>
+                                <td>#{{ item.id_veiculo }} - {{ item.marca }} {{ item.modelo }}</td>
+                                <td>{{ item.ano_fabricacao }} / {{ item.cor }}</td>
+                                <td>R$ {{ item.preco_praticado }}</td>
+                                <td>
+                                    <form method="POST" action="{% url 'vendas' %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="acao" value="remover_item">
+                                        <input type="hidden" name="id_item_venda" value="{{ item.id_item }}">
+                                        <input type="hidden" name="id_venda" value="{{ venda_selecionada_id }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover este item da venda?');">
+                                            Remover Item
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Nenhum veículo adicionado a esta venda.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Nunca vendidos -->
+            <section id="nunca-vendidos" class="module-section" aria-labelledby="titulo-nunca">
+                <div class="section-header">
+                    <h2 id="titulo-nunca">Veículos Nunca Vendidos</h2>
+                    <span>{{ veiculos_sem_venda|length }} veículo(s) &middot; relatório de estoque</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID Veículo</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Ano</th>
+                                <th>Cor</th>
+                                <th>Preço</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for veiculo in veiculos_sem_venda %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ veiculo.id_veiculo }}</span></td>
+                                <td>{{ veiculo.marca }}</td>
+                                <td>{{ veiculo.modelo }}</td>
+                                <td>{{ veiculo.ano_fabricacao }}</td>
+                                <td>{{ veiculo.cor }}</td>
+                                <td>R$ {{ veiculo.preco }}</td>
+                                <td><span class="mono-badge">{{ veiculo.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Todos os veículos do estoque já possuem venda vinculada.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>Aura Motors</span>
+            <span>Módulo de Vendas</span>
+        </div>
+    </footer>
 </body>
 </html>

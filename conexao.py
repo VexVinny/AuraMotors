@@ -10,7 +10,7 @@ def abrir_conexao():
             "Port=5432;"
             "Database=postgres;"
             "UID=postgres;"
-            "PWD=151107;"
+            "PWD=1234;"
         )
         return pyodbc.connect(dados_conexao)
     except Exception as e:

@@ -1,328 +1,675 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aura Motors - Consultas Avançadas</title>
+    <link rel="stylesheet" href="{% static 'core/home.css' %}">
+    <link rel="stylesheet" href="{% static 'core/modulos.css' %}">
+    <link rel="stylesheet" href="{% static 'core/consultas.css' %}">
 </head>
 <body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <i class="brand-mark" aria-hidden="true"></i>
+                Aura <span>Motors</span>
+            </a>
 
-    <h1>Aura Motors</h1>
-    <h2>Consultas do Minimundo e Capítulos</h2>
-    <hr>
+            <nav class="nav" aria-label="Navegação principal">
+                <a href="{% url 'home' %}" class="nav-link">Início</a>
+                <a href="{% url 'estoque' %}" class="nav-link">Estoque</a>
+                <a href="{% url 'vendas' %}" class="nav-link">Vendas</a>
+                <a href="{% url 'pessoas' %}" class="nav-link">Pessoas</a>
+                <a href="{% url 'consultas' %}" class="nav-link active" aria-current="page">Consultas</a>
+            </nav>
+        </div>
+    </header>
 
-    <nav>
-        <a href="{% url 'home' %}">Início</a> |
-        <a href="/vendas/">Vendas</a> |
-        <a href="/pessoas/">Pessoas</a> |
-        <a href="/estoque/">Estoque</a> |
-        <a href="/consultas/">Consultas Avançadas</a>
-    </nav>
-    <hr>
+    <main class="main">
+        <div class="container">
+            <section class="hero page-hero">
+                <div class="page-hero-head">
+                    <div>
+                        <span class="hero-tag">Módulo de Consultas</span>
+                        <h1>Consultas <span>Avançadas</span></h1>
+                        <p>
+                            Consultas do minimundo e dos capítulos: filtros, busca textual,
+                            JSONB/Tags/XML, dados espaciais e temporais, herança e relatórios.
+                        </p>
+                    </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <p><strong>{{ message }}</strong></p>
-        {% endfor %}
-        <hr>
-    {% endif %}
+                    <div class="quick-nav" aria-label="Atalhos das seções">
+                        <a href="#filtro" class="quick-link">Filtro</a>
+                        <a href="#texto" class="quick-link">Busca Textual</a>
+                        <a href="#semi" class="quick-link">JSONB / XML</a>
+                        <a href="#espacial" class="quick-link">Espacial</a>
+                        <a href="#temporal" class="quick-link">Temporal</a>
+                        <a href="#heranca" class="quick-link">Herança</a>
+                        <a href="#relatorios" class="quick-link">Relatórios</a>
+                    </div>
+                </div>
 
-    <h2>1. Filtro Combinado do Catálogo (Minimundo + View Sem Perdas)</h2>
-    <form method="GET" action="/consultas/">
-        <label>Marca:</label> <input type="text" name="marca" value="{{ get_params.marca|default:'' }}">
-        <label>Modelo:</label> <input type="text" name="modelo" value="{{ get_params.modelo|default:'' }}">
-        <label>Categoria:</label> <input type="text" name="categoria" value="{{ get_params.categoria|default:'' }}">
-        <label>Cor:</label> <input type="text" name="cor" value="{{ get_params.cor|default:'' }}">
-        <label>Motorização:</label> <input type="text" name="motorizacao" value="{{ get_params.motorizacao|default:'' }}">
-        <label>Ano Mín:</label> <input type="number" name="ano_min" value="{{ get_params.ano_min|default:'' }}" style="width:70px">
-        <label>KM Máx:</label> <input type="number" name="km_max" value="{{ get_params.km_max|default:'' }}" style="width:80px">
-        <label>Preço Máx:</label> <input type="number" step="0.01" name="preco_max" value="{{ get_params.preco_max|default:'' }}" style="width:100px">
-        <button type="submit">Filtrar</button>
-        <a href="/consultas/">Limpar</a>
-    </form>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID</th><th>Marca</th><th>Modelo</th><th>Categoria</th><th>Ano</th>
-                <th>Cor</th><th>Motorização</th><th>KM</th><th>Preço</th><th>Status</th><th>Filial</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for v in filtro_minimundo %}
-            <tr>
-                <td>{{ v.id_veiculo }}</td><td>{{ v.marca }}</td><td>{{ v.modelo }}</td>
-                <td>{{ v.categoria }}</td><td>{{ v.ano_fabricacao }}</td><td>{{ v.cor }}</td>
-                <td>{{ v.motorizacao }}</td><td>{{ v.quilometragem }}</td><td>R$ {{ v.preco }}</td>
-                <td>{{ v.status }}</td><td>{{ v.filial }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="11">Nenhum veículo encontrado para o filtro informado.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Veículos</span>
+                        <span class="stat-value">{{ veiculos|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Clientes</span>
+                        <span class="stat-value">{{ clientes|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Colaboradores</span>
+                        <span class="stat-value">{{ colaboradores|length }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Eventos</span>
+                        <span class="stat-value">{{ linha_do_tempo|length }}</span>
+                    </div>
+                </div>
+            </section>
 
-    <hr>
+            {% if messages %}
+            <div class="alerts" role="status" aria-live="polite">
+                {% for message in messages %}
+                <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
-    <h2>2. Busca Textual com Ranking de Relevância</h2>
-    <form method="GET" action="/consultas/">
-        <label>Palavras-chave (ex: <em>turbo couro</em>, <em>hibrido economico</em>, <em>4x4 diesel</em>):</label>
-        <input type="text" name="termo_fts" size="40" value="{{ termo_fts }}">
-        <button type="submit">Buscar por Relevância</button>
-    </form>
-    {% if termo_fts %}
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>ID</th><th>Veículo</th><th>Relevância (ts_rank)</th><th>Preço</th><th>Trecho Encontrado</th></tr>
-        </thead>
-        <tbody>
-            {% for r in resultado_fts %}
-            <tr>
-                <td>{{ r.id_veiculo }}</td>
-                <td>{{ r.marca }} {{ r.modelo }} ({{ r.categoria }})</td>
-                <td>{{ r.relevancia }}</td>
-                <td>R$ {{ r.preco }}</td>
-                <td>{{ r.trecho_destaque }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="5">Nenhum veículo compatível com "{{ termo_fts }}".</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% endif %}
+            <!-- 1. Filtro -->
+            <section id="filtro" class="module-section" aria-labelledby="titulo-filtro">
+                <div class="section-header">
+                    <h2 id="titulo-filtro">1. Filtro Combinado do Catálogo</h2>
+                    <span>{{ filtro_minimundo|length }} resultado(s) &middot; minimundo + view sem perdas</span>
+                </div>
 
-    <hr>
+                <div class="panel">
+                    <form method="GET" action="{% url 'consultas' %}" class="form-grid">
+                        <div class="field">
+                            <label for="f-marca">Marca</label>
+                            <input id="f-marca" class="input" type="text" name="marca" value="{{ get_params.marca|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-modelo">Modelo</label>
+                            <input id="f-modelo" class="input" type="text" name="modelo" value="{{ get_params.modelo|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-categoria">Categoria</label>
+                            <input id="f-categoria" class="input" type="text" name="categoria" value="{{ get_params.categoria|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-cor">Cor</label>
+                            <input id="f-cor" class="input" type="text" name="cor" value="{{ get_params.cor|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-motor">Motorização</label>
+                            <input id="f-motor" class="input" type="text" name="motorizacao" value="{{ get_params.motorizacao|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-ano">Ano Mín</label>
+                            <input id="f-ano" class="input" type="number" name="ano_min" value="{{ get_params.ano_min|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-km">KM Máx</label>
+                            <input id="f-km" class="input" type="number" name="km_max" value="{{ get_params.km_max|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="f-preco">Preço Máx (R$)</label>
+                            <input id="f-preco" class="input" type="number" step="0.01" name="preco_max" value="{{ get_params.preco_max|default:'' }}">
+                        </div>
 
-    <h2>3. Dados Semi-Estruturados</h2>
-    <form method="GET" action="/consultas/">
-        <label>Combustível (JSONB):</label>
-        <input type="text" name="combustivel" value="{{ get_params.combustivel|default:'' }}" placeholder="Gasolina / Flex / Híbrido">
-        <label>Potência Mínima (cv):</label>
-        <input type="number" name="potencia_min" value="{{ get_params.potencia_min|default:'' }}" style="width:70px">
-        <label>Tração:</label>
-        <input type="text" name="tracao" value="{{ get_params.tracao|default:'' }}" placeholder="4x4 / Dianteira">
-        <label>Tags Obrigatórias (Array @&gt;):</label>
-        <input type="text" name="tags_busca" value="{{ tags_busca }}" placeholder="unico_dono, garantia_fabrica">
-        <button type="submit">Consultar JSONB / Tags</button>
-        <a href="/consultas/?ver_xml=1">Exportar Catálogo em XML</a>
-    </form>
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Filtrar</button>
+                        </div>
+                        <div class="form-submit">
+                            <a href="{% url 'consultas' %}" class="btn btn-neutral">Limpar</a>
+                        </div>
+                    </form>
+                </div>
 
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>ID</th><th>Veículo</th><th>Combustível</th><th>Potência (cv)</th><th>Câmbio</th><th>Tração</th><th>Preço</th></tr>
-        </thead>
-        <tbody>
-            {% for j in resultado_jsonb %}
-            <tr>
-                <td>{{ j.id_veiculo }}</td><td>{{ j.marca }} {{ j.modelo }}</td>
-                <td>{{ j.combustivel }}</td><td>{{ j.potencia_cv }}</td>
-                <td>{{ j.cambio }}</td><td>{{ j.tracao }}</td><td>R$ {{ j.preco }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                <div class="table-wrap">
+                    <table class="data-table table-wide">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Marca</th><th>Modelo</th><th>Categoria</th><th>Ano</th>
+                                <th>Cor</th><th>Motorização</th><th>KM</th><th>Preço</th><th>Status</th><th>Filial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in filtro_minimundo %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ v.id_veiculo }}</span></td>
+                                <td>{{ v.marca }}</td>
+                                <td>{{ v.modelo }}</td>
+                                <td>{{ v.categoria }}</td>
+                                <td>{{ v.ano_fabricacao }}</td>
+                                <td>{{ v.cor }}</td>
+                                <td>{{ v.motorizacao }}</td>
+                                <td>{{ v.quilometragem }}</td>
+                                <td>R$ {{ v.preco }}</td>
+                                <td><span class="mono-badge">{{ v.status }}</span></td>
+                                <td>{{ v.filial }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="11" class="empty-cell">Nenhum veículo encontrado para o filtro informado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-    {% if tags_busca %}
-    <h3>Resultado por Tags ({{ tags_busca }})</h3>
-    <ul>
-        {% for t in resultado_tags %}
-            <li>#{{ t.id_veiculo }} - {{ t.marca }} {{ t.modelo }} (R$ {{ t.preco }}) — Tags: {{ t.tags_texto }}</li>
-        {% empty %}
-            <li>Nenhum veículo contém todas essas tags.</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
+            <!-- 2. Busca textual -->
+            <section id="texto" class="module-section" aria-labelledby="titulo-texto">
+                <div class="section-header">
+                    <h2 id="titulo-texto">2. Busca Textual com Ranking</h2>
+                    <span>full-text search &middot; ts_rank</span>
+                </div>
 
-    {% if catalogo_xml %}
-    <h3>Exportação SQL/XML do Catálogo Disponível</h3>
-    <pre>{{ catalogo_xml }}</pre>
-    {% endif %}
+                <div class="panel">
+                    <form method="GET" action="{% url 'consultas' %}" class="form-grid">
+                        <div class="field field-wide">
+                            <label for="fts-termo">
+                                Palavras-chave
+                                <span class="hint">(ex.: turbo couro, hibrido economico, 4x4 diesel)</span>
+                            </label>
+                            <input id="fts-termo" class="input" type="text" name="termo_fts" value="{{ termo_fts }}" placeholder="Digite os termos de busca...">
+                        </div>
 
-    <hr>
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Buscar por Relevância</button>
+                        </div>
+                    </form>
+                </div>
 
-    <h2>4. Consultas Espaciais: Filial Mais Próxima e Cobertura de Entrega</h2>
-    <form method="GET" action="/consultas/">
-        <label>Latitude do Cliente:</label> <input type="text" name="lat" value="{{ lat }}" style="width:110px">
-        <label>Longitude do Cliente:</label> <input type="text" name="lon" value="{{ lon }}" style="width:110px">
-        <button type="submit">Calcular Proximidade</button>
-    </form>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Filial</th><th>Endereço (UDT Composto)</th><th>Distância (&lt;-&gt; graus)</th><th>Distância Real (km)</th><th>Veículos Disponíveis</th></tr>
-        </thead>
-        <tbody>
-            {% for f in filiais_proximas %}
-            <tr>
-                <td>{{ f.nome_filial }}</td>
-                <td>{{ f.endereco_formatado }}</td>
-                <td>{{ f.distancia_euclidiana_graus }}</td>
-                <td>{{ f.distancia_km }} km</td>
-                <td>{{ f.veiculos_disponiveis }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <p>
-        <strong>Cobertura de Entrega (&lt;@ CIRCLE):</strong>
-        {% for c in cobertura %}
-            {{ c.nome_filial }} (raio ~{{ c.raio_cobertura_km }} km){% if not forloop.last %}, {% endif %}
-        {% empty %}
-            Nenhuma filial cobre diretamente esta coordenada.
-        {% endfor %}
-    </p>
+                {% if termo_fts %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Veículo</th><th>Relevância (ts_rank)</th><th>Preço</th><th>Trecho Encontrado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in resultado_fts %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ r.id_veiculo }}</span></td>
+                                <td>{{ r.marca }} {{ r.modelo }} <span class="muted">({{ r.categoria }})</span></td>
+                                <td><span class="mono-badge">{{ r.relevancia }}</span></td>
+                                <td>R$ {{ r.preco }}</td>
+                                <td>{{ r.trecho_destaque }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Nenhum veículo compatível com "{{ termo_fts }}".</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </section>
 
-    <hr>
+            <!-- 3. Semi-estruturados -->
+            <section id="semi" class="module-section" aria-labelledby="titulo-semi">
+                <div class="section-header">
+                    <h2 id="titulo-semi">3. Dados Semi-Estruturados</h2>
+                    <span>JSONB &middot; Tags (array) &middot; SQL/XML</span>
+                </div>
 
-    <h2>5. Dados Temporais: Histórico e Snapshot de Preço </h2>
-    <form method="GET" action="/consultas/">
-        <label>Veículo:</label>
-        <select name="snap_veiculo">
-            {% for v in veiculos %}
-                <option value="{{ v.id_veiculo }}" {% if snap_veiculo == v.id_veiculo|stringformat:"s" %}selected{% endif %}>
-                    #{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}
-                </option>
-            {% endfor %}
-        </select>
-        <label>Data de Referência:</label>
-        <input type="date" name="snap_data" value="{{ snap_data }}">
-        <button type="submit">Consultar Preço na Data</button>
-    </form>
-    {% if snapshot_preco %}
-        <p><strong>Snapshot em {{ snap_data }}:</strong> Veículo #{{ snapshot_preco.id_veiculo }} ({{ snapshot_preco.marca }} {{ snapshot_preco.modelo }}) custava <strong>R$ {{ snapshot_preco.preco }}</strong> (vigente de {{ snapshot_preco.valido_de }} até {{ snapshot_preco.valido_ate|default:"Atual" }}).</p>
-    {% endif %}
+                <div class="panel">
+                    <form method="GET" action="{% url 'consultas' %}" class="form-grid">
+                        <div class="field">
+                            <label for="j-comb">Combustível (JSONB)</label>
+                            <input id="j-comb" class="input" type="text" name="combustivel" value="{{ get_params.combustivel|default:'' }}" placeholder="Gasolina / Flex / Híbrido">
+                        </div>
+                        <div class="field">
+                            <label for="j-pot">Potência Mínima (cv)</label>
+                            <input id="j-pot" class="input" type="number" name="potencia_min" value="{{ get_params.potencia_min|default:'' }}">
+                        </div>
+                        <div class="field">
+                            <label for="j-tracao">Tração</label>
+                            <input id="j-tracao" class="input" type="text" name="tracao" value="{{ get_params.tracao|default:'' }}" placeholder="4x4 / Dianteira">
+                        </div>
+                        <div class="field">
+                            <label for="j-tags">Tags Obrigatórias (Array @&gt;)</label>
+                            <input id="j-tags" class="input" type="text" name="tags_busca" value="{{ tags_busca }}" placeholder="unico_dono, garantia_fabrica">
+                        </div>
 
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Veículo</th><th>Preço</th><th>Válido De</th><th>Válido Até</th><th>Situação</th></tr>
-        </thead>
-        <tbody>
-            {% for h in historico_precos %}
-            <tr>
-                <td>#{{ h.id_veiculo }} - {{ h.marca }} {{ h.modelo }}</td>
-                <td>R$ {{ h.preco }}</td>
-                <td>{{ h.valido_de }}</td>
-                <td>{{ h.valido_ate|default:"Atual" }}</td>
-                <td>{{ h.situacao }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Consultar JSONB / Tags</button>
+                        </div>
+                        <div class="form-submit">
+                            <a href="{% url 'consultas' %}?ver_xml=1#semi" class="btn btn-outline">Exportar Catálogo em XML</a>
+                        </div>
+                    </form>
+                </div>
 
-    <hr>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Veículo</th><th>Combustível</th><th>Potência (cv)</th><th>Câmbio</th><th>Tração</th><th>Preço</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for j in resultado_jsonb %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ j.id_veiculo }}</span></td>
+                                <td>{{ j.marca }} {{ j.modelo }}</td>
+                                <td>{{ j.combustivel }}</td>
+                                <td>{{ j.potencia_cv }}</td>
+                                <td>{{ j.cambio }}</td>
+                                <td>{{ j.tracao }}</td>
+                                <td>R$ {{ j.preco }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Nenhum resultado para exibir.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
 
-    <h2>6. Herança de Tabelas Nativa </h2>
-    <form method="POST" action="/consultas/">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="registrar_manutencao">
-        <strong>Nova Manutenção:</strong>
-        <select name="id_veiculo" required>
-            {% for v in veiculos %}
-                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
-            {% endfor %}
-        </select>
-        <input type="text" name="oficina" placeholder="Oficina" required>
-        <input type="text" name="tipo_servico" placeholder="Tipo de serviço" required>
-        <input type="number" step="0.01" name="custo" placeholder="Custo (R$)" required>
-        <input type="text" name="descricao" placeholder="Descrição" required>
-        <button type="submit">Registrar Manutenção</button>
-    </form>
-    <br>
-    <form method="POST" action="/consultas/">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="registrar_test_drive">
-        <strong>Novo Test-Drive:</strong>
-        <select name="id_veiculo" required>
-            {% for v in veiculos %}
-                <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
-            {% endfor %}
-        </select>
-        <select name="id_cliente" required>
-            {% for c in clientes %}
-                <option value="{{ c.id_cliente }}">{{ c.nome }}</option>
-            {% endfor %}
-        </select>
-        <select name="id_colaborador" required>
-            {% for col in colaboradores %}
-                <option value="{{ col.id_colaborador }}">{{ col.nome }}</option>
-            {% endfor %}
-        </select>
-        <input type="number" name="duracao_minutos" min="1" placeholder="Minutos" style="width:80px" required>
-        <input type="number" name="avaliacao" min="1" max="5" placeholder="Nota 1-5" style="width:75px">
-        <input type="text" name="descricao" placeholder="Observações" required>
-        <button type="submit">Registrar Test-Drive</button>
-    </form>
-    <br>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Tipo (tableoid)</th><th>Veículo</th><th>Data</th><th>Descrição</th><th>Detalhes do Subtipo</th></tr>
-        </thead>
-        <tbody>
-            {% for ev in linha_do_tempo %}
-            <tr>
-                <td><strong>{{ ev.tipo_evento }}</strong></td>
-                <td>#{{ ev.id_veiculo }} - {{ ev.marca }} {{ ev.modelo }}</td>
-                <td>{{ ev.data_evento }}</td>
-                <td>{{ ev.descricao }}</td>
-                <td>
-                    {% if ev.tipo_evento == 'Manutenção' %}
-                        Oficina: {{ ev.oficina }} | Serviço: {{ ev.tipo_servico }} | Custo: R$ {{ ev.custo }}
+                {% if tags_busca %}
+                <div class="panel panel-spaced">
+                    <h3 class="panel-title">
+                        Resultado por Tags
+                        <span class="panel-subtitle">{{ tags_busca }}</span>
+                    </h3>
+                    <ul class="result-list">
+                        {% for t in resultado_tags %}
+                        <li>
+                            <span class="mono-badge">#{{ t.id_veiculo }}</span>
+                            {{ t.marca }} {{ t.modelo }} (R$ {{ t.preco }})
+                            <span class="muted">&mdash; Tags: {{ t.tags_texto }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="empty-item">Nenhum veículo contém todas essas tags.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if catalogo_xml %}
+                <div class="panel panel-spaced">
+                    <h3 class="panel-title">Exportação SQL/XML do Catálogo Disponível</h3>
+                    <pre class="code-block">{{ catalogo_xml }}</pre>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- 4. Espacial -->
+            <section id="espacial" class="module-section" aria-labelledby="titulo-espacial">
+                <div class="section-header">
+                    <h2 id="titulo-espacial">4. Consultas Espaciais</h2>
+                    <span>filial mais próxima &middot; cobertura de entrega</span>
+                </div>
+
+                <div class="panel">
+                    <form method="GET" action="{% url 'consultas' %}" class="form-grid">
+                        <div class="field">
+                            <label for="geo-lat">Latitude do Cliente</label>
+                            <input id="geo-lat" class="input" type="text" name="lat" value="{{ lat }}">
+                        </div>
+                        <div class="field">
+                            <label for="geo-lon">Longitude do Cliente</label>
+                            <input id="geo-lon" class="input" type="text" name="lon" value="{{ lon }}">
+                        </div>
+
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Calcular Proximidade</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Filial</th>
+                                <th>Endereço (UDT Composto)</th>
+                                <th>Distância (&lt;-&gt; graus)</th>
+                                <th>Distância Real (km)</th>
+                                <th>Veículos Disponíveis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in filiais_proximas %}
+                            <tr>
+                                <td>{{ f.nome_filial }}</td>
+                                <td>{{ f.endereco_formatado }}</td>
+                                <td><span class="mono-badge">{{ f.distancia_euclidiana_graus }}</span></td>
+                                <td>{{ f.distancia_km }} km</td>
+                                <td>{{ f.veiculos_disponiveis }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Informe uma coordenada para calcular a proximidade.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="panel panel-spaced">
+                    <h3 class="panel-title">
+                        Cobertura de Entrega
+                        <span class="panel-subtitle">&lt;@ CIRCLE</span>
+                    </h3>
+                    {% if cobertura %}
+                    <div class="chips-list">
+                        {% for c in cobertura %}
+                        <span class="chip">{{ c.nome_filial }} <strong>~{{ c.raio_cobertura_km }} km</strong></span>
+                        {% endfor %}
+                    </div>
                     {% else %}
-                        Cliente: {{ ev.cliente_test_drive }} | Vendedor: {{ ev.colaborador_test_drive }} | {{ ev.duracao_minutos }} min | Nota: {{ ev.avaliacao|default:"-" }}/5
+                    <span class="muted">Nenhuma filial cobre diretamente esta coordenada.</span>
                     {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </div>
+            </section>
 
-    <hr>
+            <!-- 5. Temporal -->
+            <section id="temporal" class="module-section" aria-labelledby="titulo-temporal">
+                <div class="section-header">
+                    <h2 id="titulo-temporal">5. Dados Temporais</h2>
+                    <span>histórico e snapshot de preço</span>
+                </div>
 
-    <h2>7. Relatórios Gerenciais </h2>
+                <div class="panel">
+                    <form method="GET" action="{% url 'consultas' %}" class="form-grid">
+                        <div class="field">
+                            <label for="snap-veiculo">Veículo</label>
+                            <select id="snap-veiculo" class="select" name="snap_veiculo">
+                                {% for v in veiculos %}
+                                <option value="{{ v.id_veiculo }}" {% if snap_veiculo == v.id_veiculo|stringformat:"s" %}selected{% endif %}>
+                                    #{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="snap-data">Data de Referência</label>
+                            <input id="snap-data" class="input" type="date" name="snap_data" value="{{ snap_data }}">
+                        </div>
 
-    <h3>Estoque por Marca e Categoria (GROUP BY + HAVING)</h3>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Marca</th><th>Categoria</th><th>Total</th><th>Disponíveis</th><th>Preço Médio</th><th>Menor</th><th>Maior</th><th>Valor Total</th></tr>
-        </thead>
-        <tbody>
-            {% for r in relatorio_estoque %}
-            <tr>
-                <td>{{ r.marca }}</td><td>{{ r.categoria }}</td><td>{{ r.total_veiculos }}</td>
-                <td>{{ r.disponiveis }}</td><td>R$ {{ r.preco_medio }}</td><td>R$ {{ r.menor_preco }}</td>
-                <td>R$ {{ r.maior_preco }}</td><td>R$ {{ r.valor_total_estoque }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        <div class="form-submit">
+                            <button type="submit" class="btn btn-primary">Consultar Preço na Data</button>
+                        </div>
+                    </form>
+                </div>
 
-    <h3>Desempenho de Vendedores </h3>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Posição</th><th>Colaborador</th><th>Cargo</th><th>Comissão (%)</th><th>Vendas</th><th>Faturamento</th><th>Comissão Acumulada</th></tr>
-        </thead>
-        <tbody>
-            {% for r in relatorio_vendedores %}
-            <tr>
-                <td>#{{ r.posicao }}</td><td>{{ r.nome_colaborador }}</td><td>{{ r.cargo }}</td>
-                <td>{{ r.comissao_percentual }}%</td><td>{{ r.total_vendas }}</td>
-                <td>R$ {{ r.faturamento_total }}</td><td>R$ {{ r.comissao_acumulada }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                {% if snapshot_preco %}
+                <div class="callout">
+                    <strong>Snapshot em {{ snap_data }}:</strong>
+                    Veículo #{{ snapshot_preco.id_veiculo }} ({{ snapshot_preco.marca }} {{ snapshot_preco.modelo }})
+                    custava <strong>R$ {{ snapshot_preco.preco }}</strong>
+                    (vigente de {{ snapshot_preco.valido_de }} até {{ snapshot_preco.valido_ate|default:"Atual" }}).
+                </div>
+                {% endif %}
 
-    <h3>Veículos com Preço Acima ou Igual à Média da Categoria (Subconsulta Correlacionada)</h3>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>ID</th><th>Veículo</th><th>Categoria</th><th>Preço</th><th>Média da Categoria</th></tr>
-        </thead>
-        <tbody>
-            {% for r in acima_media %}
-            <tr>
-                <td>{{ r.id_veiculo }}</td><td>{{ r.marca }} {{ r.modelo }}</td>
-                <td>{{ r.categoria }}</td><td>R$ {{ r.preco }}</td><td>R$ {{ r.media_categoria }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Veículo</th><th>Preço</th><th>Válido De</th><th>Válido Até</th><th>Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in historico_precos %}
+                            <tr>
+                                <td>#{{ h.id_veiculo }} - {{ h.marca }} {{ h.modelo }}</td>
+                                <td>R$ {{ h.preco }}</td>
+                                <td>{{ h.valido_de }}</td>
+                                <td>{{ h.valido_ate|default:"Atual" }}</td>
+                                <td><span class="mono-badge">{{ h.situacao }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Nenhum histórico de preço registrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
+            <!-- 6. Herança -->
+            <section id="heranca" class="module-section" aria-labelledby="titulo-heranca">
+                <div class="section-header">
+                    <h2 id="titulo-heranca">6. Herança de Tabelas Nativa</h2>
+                    <span>manutenções e test-drives &middot; tableoid</span>
+                </div>
+
+                <div class="forms-stack">
+                    <div class="panel">
+                        <h3 class="panel-title">Nova Manutenção</h3>
+                        <form method="POST" action="{% url 'consultas' %}" class="form-grid">
+                            {% csrf_token %}
+                            <input type="hidden" name="acao" value="registrar_manutencao">
+
+                            <div class="field">
+                                <label for="man-veiculo">Veículo</label>
+                                <select id="man-veiculo" class="select" name="id_veiculo" required>
+                                    {% for v in veiculos %}
+                                    <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="man-oficina">Oficina</label>
+                                <input id="man-oficina" class="input" type="text" name="oficina" placeholder="Nome da oficina" required>
+                            </div>
+                            <div class="field">
+                                <label for="man-servico">Tipo de Serviço</label>
+                                <input id="man-servico" class="input" type="text" name="tipo_servico" placeholder="Ex.: Revisão" required>
+                            </div>
+                            <div class="field">
+                                <label for="man-custo">Custo (R$)</label>
+                                <input id="man-custo" class="input" type="number" step="0.01" name="custo" placeholder="0,00" required>
+                            </div>
+                            <div class="field field-wide">
+                                <label for="man-desc">Descrição</label>
+                                <input id="man-desc" class="input" type="text" name="descricao" placeholder="Descrição do serviço" required>
+                            </div>
+
+                            <div class="form-submit">
+                                <button type="submit" class="btn btn-primary">Registrar Manutenção</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3 class="panel-title">Novo Test-Drive</h3>
+                        <form method="POST" action="{% url 'consultas' %}" class="form-grid">
+                            {% csrf_token %}
+                            <input type="hidden" name="acao" value="registrar_test_drive">
+
+                            <div class="field">
+                                <label for="td-veiculo">Veículo</label>
+                                <select id="td-veiculo" class="select" name="id_veiculo" required>
+                                    {% for v in veiculos %}
+                                    <option value="{{ v.id_veiculo }}">#{{ v.id_veiculo }} - {{ v.marca }} {{ v.modelo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="td-cliente">Cliente</label>
+                                <select id="td-cliente" class="select" name="id_cliente" required>
+                                    {% for c in clientes %}
+                                    <option value="{{ c.id_cliente }}">{{ c.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="td-colab">Colaborador</label>
+                                <select id="td-colab" class="select" name="id_colaborador" required>
+                                    {% for col in colaboradores %}
+                                    <option value="{{ col.id_colaborador }}">{{ col.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="td-min">Duração (min)</label>
+                                <input id="td-min" class="input" type="number" name="duracao_minutos" min="1" placeholder="Minutos" required>
+                            </div>
+                            <div class="field">
+                                <label for="td-nota">Avaliação (1-5)</label>
+                                <input id="td-nota" class="input" type="number" name="avaliacao" min="1" max="5" placeholder="Nota">
+                            </div>
+                            <div class="field field-wide">
+                                <label for="td-desc">Observações</label>
+                                <input id="td-desc" class="input" type="text" name="descricao" placeholder="Observações do test-drive" required>
+                            </div>
+
+                            <div class="form-submit">
+                                <button type="submit" class="btn btn-primary">Registrar Test-Drive</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="table-wrap panel-spaced">
+                    <table class="data-table table-wide">
+                        <thead>
+                            <tr>
+                                <th>Tipo (tableoid)</th><th>Veículo</th><th>Data</th><th>Descrição</th><th>Detalhes do Subtipo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ev in linha_do_tempo %}
+                            <tr>
+                                <td>
+                                    <span class="tag-badge {% if ev.tipo_evento != 'Manutenção' %}tag-badge-alt{% endif %}">{{ ev.tipo_evento }}</span>
+                                </td>
+                                <td>#{{ ev.id_veiculo }} - {{ ev.marca }} {{ ev.modelo }}</td>
+                                <td>{{ ev.data_evento }}</td>
+                                <td>{{ ev.descricao }}</td>
+                                <td>
+                                    {% if ev.tipo_evento == 'Manutenção' %}
+                                        Oficina: {{ ev.oficina }} &middot; Serviço: {{ ev.tipo_servico }} &middot; Custo: R$ {{ ev.custo }}
+                                    {% else %}
+                                        Cliente: {{ ev.cliente_test_drive }} &middot; Vendedor: {{ ev.colaborador_test_drive }} &middot; {{ ev.duracao_minutos }} min &middot; Nota: {{ ev.avaliacao|default:"-" }}/5
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Nenhum evento registrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 7. Relatórios -->
+            <section id="relatorios" class="module-section" aria-labelledby="titulo-relatorios">
+                <div class="section-header">
+                    <h2 id="titulo-relatorios">7. Relatórios Gerenciais</h2>
+                    <span>agregações, ranking e subconsulta correlacionada</span>
+                </div>
+
+                <h3 class="subsection-title">Estoque por Marca e Categoria <span class="hint">(GROUP BY + HAVING)</span></h3>
+                <div class="table-wrap">
+                    <table class="data-table table-wide">
+                        <thead>
+                            <tr>
+                                <th>Marca</th><th>Categoria</th><th>Total</th><th>Disponíveis</th>
+                                <th>Preço Médio</th><th>Menor</th><th>Maior</th><th>Valor Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in relatorio_estoque %}
+                            <tr>
+                                <td>{{ r.marca }}</td>
+                                <td>{{ r.categoria }}</td>
+                                <td>{{ r.total_veiculos }}</td>
+                                <td>{{ r.disponiveis }}</td>
+                                <td>R$ {{ r.preco_medio }}</td>
+                                <td>R$ {{ r.menor_preco }}</td>
+                                <td>R$ {{ r.maior_preco }}</td>
+                                <td>R$ {{ r.valor_total_estoque }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="empty-cell">Sem dados para o relatório.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="subsection-title">Desempenho de Vendedores</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Posição</th><th>Colaborador</th><th>Cargo</th><th>Comissão (%)</th>
+                                <th>Vendas</th><th>Faturamento</th><th>Comissão Acumulada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in relatorio_vendedores %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ r.posicao }}</span></td>
+                                <td>{{ r.nome_colaborador }}</td>
+                                <td>{{ r.cargo }}</td>
+                                <td>{{ r.comissao_percentual }}%</td>
+                                <td>{{ r.total_vendas }}</td>
+                                <td>R$ {{ r.faturamento_total }}</td>
+                                <td>R$ {{ r.comissao_acumulada }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Sem dados para o relatório.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="subsection-title">Preço Acima ou Igual à Média da Categoria <span class="hint">(subconsulta correlacionada)</span></h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Veículo</th><th>Categoria</th><th>Preço</th><th>Média da Categoria</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in acima_media %}
+                            <tr>
+                                <td><span class="mono-badge">#{{ r.id_veiculo }}</span></td>
+                                <td>{{ r.marca }} {{ r.modelo }}</td>
+                                <td>{{ r.categoria }}</td>
+                                <td>R$ {{ r.preco }}</td>
+                                <td>R$ {{ r.media_categoria }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-cell">Sem dados para o relatório.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>Aura Motors</span>
+            <span>Módulo de Consultas</span>
+        </div>
+    </footer>
 </body>
 </html>

@@ -1,0 +1,28 @@
+.input-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+}
+
+/* Tabela de veículos (12 colunas) */
+.data-table.table-wide {
+    min-width: 1280px;
+}
+
+.cell-input.cell-xs {
+    min-width: 76px;
+    max-width: 90px;
+}
+
+.cell-input.cell-num {
+    min-width: 100px;
+}
+
+.cell-input.cell-md {
+    min-width: 140px;
+}
+
+.cell-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.76rem;
+}

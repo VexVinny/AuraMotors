@@ -1,0 +1,18 @@
+/* Específico do módulo Vendas (base em home.css + modulos.css) */
+
+/* Valor somente leitura dentro do formulário de edição */
+.static-value {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.venda-destaque {
+    border-color: var(--success-border);
+}
