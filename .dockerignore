@@ -1,0 +1,12 @@
+.git/
+.gitignore
+.env
+.codegraph/
+.projectmem/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+staticfiles/
+README_latex.txt
