@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Motors - Página Inicial</title>
+</head>
+<body>
+    <header>
+        <h1>Aura Motors</h1>
+        <p>Sistema de Gestão de Concessionária</p>
+    </header>
+
+    <hr>
+
+    <nav aria-label="Navegação principal">
+        <a href="{% url 'home' %}">Início</a> |
+        <a href="{% url 'estoque' %}">Estoque</a> |
+        <a href="{% url 'vendas' %}">Vendas</a> |
+        <a href="{% url 'pessoas' %}">Pessoas</a> |
+        <a href="{% url 'consultas' %}">Consultas Avançadas</a>
+    </nav>
+
+    <hr>
+
+    <main>
+        <section>
+            <h2>Módulos do Sistema</h2>
+            <ul>
+                <li>
+                    <a href="{% url 'estoque' %}"><strong>Estoque</strong></a> —
+                    Veículos, modelos, marcas, montadoras, categorias, filiais e opcionais.
+                </li>
+                <li>
+                    <a href="{% url 'vendas' %}"><strong>Vendas</strong></a> —
+                    Cadastro de vendas, itens da venda e veículos nunca vendidos.
+                </li>
+                <li>
+                    <a href="{% url 'pessoas' %}"><strong>Pessoas</strong></a> —
+                    Clientes, colaboradores, cargos e telefones.
+                </li>
+                <li>
+                    <a href="{% url 'consultas' %}"><strong>Consultas Avançadas</strong></a> —
+                    Filtros do catálogo, busca textual, JSONB/Tags/XML, consultas espaciais, histórico de preços, eventos e relatórios.
+                </li>
+                <li>
+                    <a href="{% url 'admin:index' %}"><strong>Administração</strong></a> —
+                    Painel administrativo do Django.
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <hr>
+
+    <footer>
+        <p>Aura Motors</p>
+    </footer>
+</body>
+</html>

@@ -74,6 +74,11 @@ from modulos.consultas import (
 STATUS_VEICULO_OPCOES = ['Disponível', 'Reservado', 'Vendido', 'Manutenção']
 
 
+def view_home(request):
+    """Página inicial com acesso a todas as rotas do sistema."""
+    return render(request, "home.html")
+
+
 def view_vendas(request):
     """View do Módulo de Vendas (CRUD normalizado, Itens e Relatório EXCEPT)."""
     mensagem = None
